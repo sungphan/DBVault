@@ -58,7 +58,7 @@ Tóm tắt ngắn gọn 1-2 câu về mục tiêu, ý nghĩa và trọng tâm c�
 
 ### Via Go Install
 ```bash
-go install github.com/sung2708/DBVault/cmd/dbvault@vX.Y.Z
+go install github.com/sungphan/DBVault/cmd/dbvault@vX.Y.Z
 ```
 
 ### Verify Installation
@@ -71,9 +71,9 @@ dbvault --help
 
 ## Documentation
 
-- [Getting Started](https://github.com/sung2708/DBVault/blob/vX.Y.Z/docs/getting-started.md)
-- [CLI Reference](https://github.com/sung2708/DBVault/blob/vX.Y.Z/docs/cli-reference.md)
-- [Configuration](https://github.com/sung2708/DBVault/blob/vX.Y.Z/docs/configuration.md)
+- [Getting Started](https://github.com/sungphan/DBVault/blob/vX.Y.Z/docs/getting-started.md)
+- [CLI Reference](https://github.com/sungphan/DBVault/blob/vX.Y.Z/docs/cli-reference.md)
+- [Configuration](https://github.com/sungphan/DBVault/blob/vX.Y.Z/docs/configuration.md)
 
 ## Checksums / Artifacts
 
@@ -84,7 +84,7 @@ sha256sum -c checksums.txt --ignore-missing
 
 ## Full Changelog
 
-https://github.com/sung2708/DBVault/compare/vPREVIOUS...vX.Y.Z
+https://github.com/sungphan/DBVault/compare/vPREVIOUS...vX.Y.Z
 ```
 
 ---

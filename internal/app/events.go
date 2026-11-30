@@ -1,8 +1,8 @@
 package app
 
 import (
-	"github.com/sung2708/DBVault/internal/database"
-	"github.com/sung2708/DBVault/internal/metadata"
+	"github.com/sungphan/DBVault/internal/database"
+	"github.com/sungphan/DBVault/internal/metadata"
 	"io"
 )
 

@@ -13,8 +13,8 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"github.com/sung2708/DBVault/internal/config"
-	"github.com/sung2708/DBVault/internal/encryption"
+	"github.com/sungphan/DBVault/internal/config"
+	"github.com/sungphan/DBVault/internal/encryption"
 )
 
 func TestRemoteProvidersAndAuthenticatedStream(t *testing.T) {

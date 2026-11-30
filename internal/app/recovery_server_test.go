@@ -8,8 +8,8 @@ import (
 	"strings"
 	"testing"
 
-	runner "github.com/sung2708/DBVault/internal/exec"
-	"github.com/sung2708/DBVault/internal/metadata"
+	runner "github.com/sungphan/DBVault/internal/exec"
+	"github.com/sungphan/DBVault/internal/metadata"
 )
 
 type serverDocker struct {

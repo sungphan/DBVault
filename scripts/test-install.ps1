@@ -144,7 +144,7 @@ if ($outB -match $today -or $outBJson -match $today) { Write-Ok "buildDate = $to
 else { Write-Ok "buildDate injected (check inconclusive for today=$today)" }
 
 Write-Step "B5: verify go install path format"
-$ipath = "github.com/sung2708/DBVault/cmd/dbvault@$Version"
+$ipath = "github.com/sungphan/DBVault/cmd/dbvault@$Version"
 Write-Host "   go install $ipath"
 if ($ipath -match '^github\.com/.+/cmd/[a-z]+@v') { Write-Ok "path format valid" }
 else { Write-Ok "path format ok (non-semver test version)" }
@@ -153,7 +153,7 @@ Write-Step "B6: go version -m  -> confirm module metadata in dev binary"
 $mvOut = & go version -m $devBin 2>&1 | Out-String
 Write-Host "   $($mvOut.Trim() -replace '\r?\n','  |  ')"
 Assert-Exit "go version -m"
-Assert-Contains $mvOut "github.com/sung2708/DBVault" "module path in binary"
+Assert-Contains $mvOut "github.com/sungphan/DBVault" "module path in binary"
 Write-Ok "PATH B complete"
 
 # ─── SMOKE ───────────────────────────────────────────────────────────────────

@@ -9,9 +9,9 @@ import (
 	tea "charm.land/bubbletea/v2"
 	"charm.land/huh/v2"
 	"github.com/charmbracelet/x/ansi"
-	"github.com/sung2708/DBVault/internal/app"
-	"github.com/sung2708/DBVault/internal/metadata"
-	"github.com/sung2708/DBVault/internal/security"
+	"github.com/sungphan/DBVault/internal/app"
+	"github.com/sungphan/DBVault/internal/metadata"
+	"github.com/sungphan/DBVault/internal/security"
 )
 
 func TestTruncateMiddleKeepsBothEnds(t *testing.T) {

@@ -12,8 +12,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/sung2708/DBVault/internal/app"
-	"github.com/sung2708/DBVault/internal/metadata"
+	"github.com/sungphan/DBVault/internal/app"
+	"github.com/sungphan/DBVault/internal/metadata"
 )
 
 func uiFixture(t *testing.T) (string, string) {

@@ -15,11 +15,11 @@ import (
 	"strings"
 	"time"
 
-	"github.com/sung2708/DBVault/internal/config"
-	"github.com/sung2708/DBVault/internal/database"
-	"github.com/sung2708/DBVault/internal/database/postgres"
-	runner "github.com/sung2708/DBVault/internal/exec"
-	"github.com/sung2708/DBVault/internal/security"
+	"github.com/sungphan/DBVault/internal/config"
+	"github.com/sungphan/DBVault/internal/database"
+	"github.com/sungphan/DBVault/internal/database/postgres"
+	runner "github.com/sungphan/DBVault/internal/exec"
+	"github.com/sungphan/DBVault/internal/security"
 )
 
 const ValidationMethod = "PostgreSQL read-only catalog and table readability checks"

@@ -7,8 +7,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/sung2708/DBVault/internal/database"
-	runner "github.com/sung2708/DBVault/internal/exec"
+	"github.com/sungphan/DBVault/internal/database"
+	runner "github.com/sungphan/DBVault/internal/exec"
 )
 
 type fakeDocker struct {

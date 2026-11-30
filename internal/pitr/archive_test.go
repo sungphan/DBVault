@@ -8,8 +8,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/sung2708/DBVault/internal/config"
-	"github.com/sung2708/DBVault/internal/storage/local"
+	"github.com/sungphan/DBVault/internal/config"
+	"github.com/sungphan/DBVault/internal/storage/local"
 )
 
 func TestNativeEncryptedArchiveAndContinuity(t *testing.T) {

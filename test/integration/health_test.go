@@ -8,8 +8,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/sung2708/DBVault/internal/app"
-	"github.com/sung2708/DBVault/internal/metadata"
+	"github.com/sungphan/DBVault/internal/app"
+	"github.com/sungphan/DBVault/internal/metadata"
 )
 
 // assertBackupHealth runs against actual registered backups/providers, with

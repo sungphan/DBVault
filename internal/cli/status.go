@@ -10,11 +10,11 @@ import (
 	"time"
 
 	"github.com/spf13/cobra"
-	"github.com/sung2708/DBVault/internal/app"
-	"github.com/sung2708/DBVault/internal/fault"
-	"github.com/sung2708/DBVault/internal/presentation"
-	"github.com/sung2708/DBVault/internal/schedule"
-	"github.com/sung2708/DBVault/internal/storage/providers"
+	"github.com/sungphan/DBVault/internal/app"
+	"github.com/sungphan/DBVault/internal/fault"
+	"github.com/sungphan/DBVault/internal/presentation"
+	"github.com/sungphan/DBVault/internal/schedule"
+	"github.com/sungphan/DBVault/internal/storage/providers"
 )
 
 func (o *options) statusCommand(now func() time.Time) *cobra.Command {

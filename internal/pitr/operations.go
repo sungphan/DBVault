@@ -9,9 +9,9 @@ import (
 	"sort"
 	"time"
 
-	"github.com/sung2708/DBVault/internal/config"
-	"github.com/sung2708/DBVault/internal/retention"
-	"github.com/sung2708/DBVault/internal/storage"
+	"github.com/sungphan/DBVault/internal/config"
+	"github.com/sungphan/DBVault/internal/retention"
+	"github.com/sungphan/DBVault/internal/storage"
 )
 
 // Storage publication is exclusive across processes, including restore readers.

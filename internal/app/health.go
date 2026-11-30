@@ -9,9 +9,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/sung2708/DBVault/internal/fault"
-	"github.com/sung2708/DBVault/internal/metadata"
-	"github.com/sung2708/DBVault/internal/storage"
+	"github.com/sungphan/DBVault/internal/fault"
+	"github.com/sungphan/DBVault/internal/metadata"
+	"github.com/sungphan/DBVault/internal/storage"
 )
 
 type HealthStatus string

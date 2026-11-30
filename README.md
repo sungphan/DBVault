@@ -16,7 +16,7 @@
 
 ## Quickstart: back up and restore SQLite
 
-Download DBVault from [GitHub Releases](https://github.com/sung2708/DBVault/releases)
+Download DBVault from [GitHub Releases](https://github.com/sungphan/DBVault/releases)
 and put it on your `PATH`, or follow the [installation guide](docs/installation.md).
 This exercise uses `sqlite3` to create sample data and check the restore.
 
@@ -56,9 +56,11 @@ recovery drills and [independent monitoring](docs/independent-monitoring.md).
 The AWS live verification fixture is available, and live S3/KMS/Object Lock
 verification is pending. See the [verification procedure](docs/testing.md#release-verification-on-aws).
 
+DBVault `v0.10.1` moves Go installation and GitHub Container Registry images
+to the `sungphan` namespace.
+
 DBVault `v0.10.0` adds PostgreSQL 17 and 18 images and MongoDB Database
-Tools 100.20.1. Install the tagged version with
-`go install github.com/sung2708/DBVault/cmd/dbvault@v0.10.0`.
+Tools 100.20.1. Download the [v0.10.0 release archive](https://github.com/sungphan/DBVault/releases/tag/v0.10.0) for your platform.
 See the [container build details](docs/installation.md#container-security-updates).
 
 See the [changelog](CHANGELOG.md).
@@ -69,7 +71,7 @@ overwriting, and record restore history. See [restore workflows](docs/restore-wo
 
 > [!IMPORTANT]
 > **Audit Note (Current Implementation State):**
-> The repository contains working **PostgreSQL, MySQL, MongoDB and SQLite adapters with local/S3/GCS/Azure storage** (`github.com/sung2708/DBVault`). Current releases add backup health and status, post-backup verification, recovery drills for all four engines, logical incremental chains, native PITR, client-side and managed-key encryption, scheduling and a Prometheus metrics exporter. See [verified status](docs/implementation-status.md) and [ADRs](docs/adr/README.md) for the implementation contract and test evidence.
+> The repository contains working **PostgreSQL, MySQL, MongoDB and SQLite adapters with local/S3/GCS/Azure storage** (`github.com/sungphan/DBVault`). Current releases add backup health and status, post-backup verification, recovery drills for all four engines, logical incremental chains, native PITR, client-side and managed-key encryption, scheduling and a Prometheus metrics exporter. See [verified status](docs/implementation-status.md) and [ADRs](docs/adr/README.md) for the implementation contract and test evidence.
 >
 > Throughout this documentation:
 > - **Implemented**: Four adapters, four storage providers, none/gzip/zstd, SHA-256, metadata, verification, retention, destructive-operation guards, Slack and persistent cron schedules.
@@ -201,10 +203,10 @@ server major; Oracle MySQL clients must match its 8.x release series.
 
 ### Go Install
 
-Install the CLI from a published module version, without cloning the repository:
+Install the CLI from the tagged release:
 
 ```bash
-go install github.com/sung2708/DBVault/cmd/dbvault@latest
+go install github.com/sungphan/DBVault/cmd/dbvault@v0.10.1
 ```
 
 **Add Go's binary directory to `PATH` after installation.** `go install` places
@@ -261,7 +263,7 @@ dbvault --help
 dbvault version
 ```
 
-Use `@vX.Y.Z` instead of `@latest` to pin an actual published tag.
+Use the new module path with tag `v0.10.1` or later.
 This installs DBVault only; native PostgreSQL/MySQL/MongoDB tools are separate
 prerequisites. Use `dbvault update check` for a pinned Go install command when a
 newer stable version is available.
@@ -270,14 +272,14 @@ newer stable version is available.
 
 Maintainer-triggered releases package Linux amd64/arm64, macOS amd64/arm64 and
 Windows amd64 archives with `checksums.txt`. See the
-[release assets](https://github.com/sung2708/DBVault/releases) for published
+[release assets](https://github.com/sungphan/DBVault/releases) for published
 versions. Releases are built and published by the tag-triggered workflow.
 
 ### Building from Source
 
 ```bash
 # Clone the repository
-git clone https://github.com/sung2708/DBVault.git
+git clone https://github.com/sungphan/DBVault.git
 cd DBVault
 
 # Download dependencies and validate the checkout

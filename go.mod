@@ -1,4 +1,4 @@
-module github.com/sung2708/DBVault
+module github.com/sungphan/DBVault
 
 go 1.26.0
 

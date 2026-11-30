@@ -10,8 +10,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/sung2708/DBVault/internal/fault"
-	"github.com/sung2708/DBVault/internal/security"
+	"github.com/sungphan/DBVault/internal/fault"
+	"github.com/sungphan/DBVault/internal/security"
 )
 
 type Spec struct {

@@ -21,7 +21,7 @@ Please maintain a respectful, constructive, and inclusive tone in all interactio
 ### Getting Started
 ```bash
 # Fork and clone the repository
-git clone https://github.com/sung2708/DBVault.git
+git clone https://github.com/sungphan/DBVault.git
 cd DBVault
 
 # Verify local Go toolchain

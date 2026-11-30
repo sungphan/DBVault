@@ -8,8 +8,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/sung2708/DBVault/internal/fault"
-	"github.com/sung2708/DBVault/internal/update"
+	"github.com/sungphan/DBVault/internal/fault"
+	"github.com/sungphan/DBVault/internal/update"
 )
 
 type fakeUpdateService struct {
@@ -59,13 +59,13 @@ func TestUpdateCommandHelpAndDevelopmentJSON(t *testing.T) {
 
 func TestUpdateHumanOutputAndCacheFlag(t *testing.T) {
 	var out, errOut bytes.Buffer
-	service := &fakeUpdateService{result: update.Result{InstalledVersion: "v0.6.0", LatestVersion: "v0.7.0", State: update.UpdateAvailable, UpdateAvailable: true, UpdateCommand: "go install github.com/sung2708/DBVault/cmd/dbvault@v0.7.0", ReleaseURL: "https://github.com/sung2708/DBVault/releases/tag/v0.7.0"}}
+	service := &fakeUpdateService{result: update.Result{InstalledVersion: "v0.6.0", LatestVersion: "v0.7.0", State: update.UpdateAvailable, UpdateAvailable: true, UpdateCommand: "go install github.com/sungphan/DBVault/cmd/dbvault@v0.7.0", ReleaseURL: "https://github.com/sungphan/DBVault/releases/tag/v0.7.0"}}
 	root := newWithUpdateService(Build{Version: "v0.6.0"}, &out, &errOut, service)
 	root.SetArgs([]string{"update", "check", "--force", "--no-color"})
 	if err := root.Execute(); err != nil {
 		t.Fatal(err)
 	}
-	for _, want := range []string{"DBVault Update", "v0.6.0", "v0.7.0", "go install github.com/sung2708/DBVault/cmd/dbvault@v0.7.0", "Prebuilt binary"} {
+	for _, want := range []string{"DBVault Update", "v0.6.0", "v0.7.0", "go install github.com/sungphan/DBVault/cmd/dbvault@v0.7.0", "Prebuilt binary"} {
 		if !strings.Contains(out.String(), want) {
 			t.Errorf("human result missing %q: %s", want, out.String())
 		}

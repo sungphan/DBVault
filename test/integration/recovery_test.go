@@ -10,11 +10,11 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/sung2708/DBVault/internal/app"
-	"github.com/sung2708/DBVault/internal/config"
-	"github.com/sung2708/DBVault/internal/database/sqlite"
-	"github.com/sung2708/DBVault/internal/metadata"
-	"github.com/sung2708/DBVault/internal/storage/local"
+	"github.com/sungphan/DBVault/internal/app"
+	"github.com/sungphan/DBVault/internal/config"
+	"github.com/sungphan/DBVault/internal/database/sqlite"
+	"github.com/sungphan/DBVault/internal/metadata"
+	"github.com/sungphan/DBVault/internal/storage/local"
 )
 
 // SQLite is embedded: this is a real database drill and requires no Docker.

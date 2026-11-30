@@ -9,9 +9,9 @@ import (
 	"strings"
 
 	"github.com/spf13/cobra"
-	"github.com/sung2708/DBVault/internal/app"
-	"github.com/sung2708/DBVault/internal/doctor"
-	"github.com/sung2708/DBVault/internal/fault"
+	"github.com/sungphan/DBVault/internal/app"
+	"github.com/sungphan/DBVault/internal/doctor"
+	"github.com/sungphan/DBVault/internal/fault"
 )
 
 const targetHelp = "Required backup name from list; local paths must stay inside storage root"

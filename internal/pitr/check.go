@@ -5,8 +5,8 @@ import (
 	"fmt"
 	"io"
 
-	"github.com/sung2708/DBVault/internal/fault"
-	"github.com/sung2708/DBVault/internal/pipeline"
+	"github.com/sungphan/DBVault/internal/fault"
+	"github.com/sungphan/DBVault/internal/pipeline"
 )
 
 // CatalogChain validates ancestry using manifests from ReadCatalog.

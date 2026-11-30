@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/sung2708/DBVault/internal/app"
+	"github.com/sungphan/DBVault/internal/app"
 )
 
 func TestTerminalProgressAllowlist(t *testing.T) {

@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/sung2708/DBVault/internal/security"
+	"github.com/sungphan/DBVault/internal/security"
 )
 
 func TestPromptPolicy(t *testing.T) {

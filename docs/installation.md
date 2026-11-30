@@ -1,10 +1,6 @@
 # Installation Guide
 
-Install DBVault `v0.10.0` explicitly:
-
-```bash
-go install github.com/sung2708/DBVault/cmd/dbvault@v0.10.0
-```
+Install DBVault `v0.10.1` with Go below or download the archive for your platform from GitHub Releases.
 
 Binary/container assets become available after the release workflow succeeds.
 For a monitoring host, follow [independent monitoring](independent-monitoring.md):
@@ -29,17 +25,15 @@ uses `mongodump` and `mongorestore` for backup and restore.
 ## Install with Go
 
 ```bash
-go install github.com/sung2708/DBVault/cmd/dbvault@latest
+go install github.com/sungphan/DBVault/cmd/dbvault@v0.10.1
 dbvault --help
 dbvault version
 dbvault update check
 ```
 
-The `/cmd/dbvault` package is intentional: the module root is not an executable.
-Pin a published version with `@vX.Y.Z`. `go install` places `dbvault` (Windows:
+The new module path applies to tags starting at `v0.10.1`. For `v0.10.0` and
+earlier, download an archive from GitHub Releases. `go install` places `dbvault` (Windows:
 `dbvault.exe`) in `GOBIN`, or `GOPATH/bin` if unset; add that directory to `PATH`.
-Unpublished checkout changes cannot be obtained via `@latest`. For local changes
-use `go install ./cmd/dbvault` inside the checkout.
 
 `dbvault update check` compares the installed version with GitHub's latest
 published stable DBVault release and prints the exact versioned `go install`
@@ -50,7 +44,7 @@ user cache directory for 24 hours; pass `--force` to check again immediately.
 
 ## Prebuilt archives
 
-Published assets are listed at [GitHub Releases](https://github.com/sung2708/DBVault/releases).
+Published assets are listed at [GitHub Releases](https://github.com/sungphan/DBVault/releases).
 The prepared workflow produces `dbvault_vX.Y.Z_OS_ARCH.tar.gz` (Windows `.zip`),
 each containing the executable, README.md and LICENSE. Download `checksums.txt`
 alongside your archive; from that directory run
@@ -233,18 +227,19 @@ See the changelog for the client updates shipped in `v0.9.2`.
 Docker Hub provides moving aliases and versioned tags. Check the [Docker Hub tags](https://hub.docker.com/r/sungp2708/dbvault/tags)
 for available versions and sizes.
 
-#### Versioned registry images (`v0.4.0` and later)
+#### Versioned GitHub Container Registry images
 
-Tags include the DBVault version and bundled engine/client version:
+Releases published under the new GitHub namespace use the following tag patterns.
+For older tags, check Docker Hub availability using the link above.
 
 | Engine | Image tag pattern |
 |---|---|
-| PostgreSQL 16 | `ghcr.io/sung2708/dbvault:vX.Y.Z-postgres16` |
-| PostgreSQL 17 | `ghcr.io/sung2708/dbvault:vX.Y.Z-postgres17` (v0.10.0 and later) |
-| PostgreSQL 18 | `ghcr.io/sung2708/dbvault:vX.Y.Z-postgres18` (v0.10.0 and later) |
-| MySQL 8.4 | `ghcr.io/sung2708/dbvault:vX.Y.Z-mysql8.4` |
-| MongoDB 8 | `ghcr.io/sung2708/dbvault:vX.Y.Z-mongodb8` |
-| SQLite | `ghcr.io/sung2708/dbvault:vX.Y.Z-sqlite` |
+| PostgreSQL 16 | `ghcr.io/sungphan/dbvault:vX.Y.Z-postgres16` |
+| PostgreSQL 17 | `ghcr.io/sungphan/dbvault:vX.Y.Z-postgres17` |
+| PostgreSQL 18 | `ghcr.io/sungphan/dbvault:vX.Y.Z-postgres18` |
+| MySQL 8.4 | `ghcr.io/sungphan/dbvault:vX.Y.Z-mysql8.4` |
+| MongoDB 8 | `ghcr.io/sungphan/dbvault:vX.Y.Z-mongodb8` |
+| SQLite | `ghcr.io/sungphan/dbvault:vX.Y.Z-sqlite` |
 
 Replace `vX.Y.Z` with an actual published tag. Pin the returned image digest for
 repeatable deployments. Maintainers must verify GHCR package visibility/access
@@ -292,7 +287,7 @@ Clone the repository and compile using Go:
 
 ```bash
 # Clone the repository
-git clone https://github.com/sung2708/DBVault.git
+git clone https://github.com/sungphan/DBVault.git
 cd DBVault
 
 # Build the executable

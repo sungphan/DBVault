@@ -12,12 +12,12 @@ import (
 	"testing"
 	"time"
 
-	"github.com/sung2708/DBVault/internal/config"
-	"github.com/sung2708/DBVault/internal/database"
-	"github.com/sung2708/DBVault/internal/fault"
-	"github.com/sung2708/DBVault/internal/metadata"
-	"github.com/sung2708/DBVault/internal/storage"
-	"github.com/sung2708/DBVault/internal/storage/local"
+	"github.com/sungphan/DBVault/internal/config"
+	"github.com/sungphan/DBVault/internal/database"
+	"github.com/sungphan/DBVault/internal/fault"
+	"github.com/sungphan/DBVault/internal/metadata"
+	"github.com/sungphan/DBVault/internal/storage"
+	"github.com/sungphan/DBVault/internal/storage/local"
 )
 
 type fakeDB struct {

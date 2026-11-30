@@ -37,7 +37,7 @@ quote native arguments containing dots: `go test "-coverprofile=coverage.out" ./
 
 ### Repository Setup
 ```bash
-git clone https://github.com/sung2708/DBVault.git
+git clone https://github.com/sungphan/DBVault.git
 cd DBVault
 
 # Download the existing module dependencies
@@ -51,8 +51,8 @@ make test
 `make build` writes `bin/dbvault` (`bin/dbvault.exe` on Windows). Custom builds
 use `go build -o bin/dbvault ./cmd/dbvault`; `go install ./cmd/dbvault` installs
 the same entrypoint into Go's binary directory. Tag-triggered release packaging
-is defined in `.github/workflows/release.yml`. Public installation uses `github.com/sung2708/DBVault/cmd/dbvault@latest`,
-because the module root is not a `main` package.
+is defined in `.github/workflows/release.yml`. See the
+[installation guide](installation.md#install-with-go) for published versions.
 
 Extension points are `internal/database`, `internal/storage`, `internal/compression`,
 `internal/pipeline`, `internal/cli`, `internal/presentation`, `internal/notify`,

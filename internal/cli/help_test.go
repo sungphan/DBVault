@@ -8,7 +8,7 @@ import (
 	"testing"
 
 	"github.com/spf13/cobra"
-	"github.com/sung2708/DBVault/internal/fault"
+	"github.com/sungphan/DBVault/internal/fault"
 )
 
 func helpPaths(c *cobra.Command, path []string) [][]string {

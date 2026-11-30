@@ -11,13 +11,13 @@ import (
 	"testing"
 	"time"
 
-	"github.com/sung2708/DBVault/internal/app"
-	"github.com/sung2708/DBVault/internal/config"
-	"github.com/sung2708/DBVault/internal/database"
-	"github.com/sung2708/DBVault/internal/database/mysql"
-	runner "github.com/sung2708/DBVault/internal/exec"
-	"github.com/sung2708/DBVault/internal/security"
-	"github.com/sung2708/DBVault/internal/storage/local"
+	"github.com/sungphan/DBVault/internal/app"
+	"github.com/sungphan/DBVault/internal/config"
+	"github.com/sungphan/DBVault/internal/database"
+	"github.com/sungphan/DBVault/internal/database/mysql"
+	runner "github.com/sungphan/DBVault/internal/exec"
+	"github.com/sungphan/DBVault/internal/security"
+	"github.com/sungphan/DBVault/internal/storage/local"
 )
 
 func TestMySQLBackupDestroyRestore(t *testing.T) {

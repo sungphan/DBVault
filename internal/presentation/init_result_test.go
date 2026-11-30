@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/sung2708/DBVault/internal/onboarding"
+	"github.com/sungphan/DBVault/internal/onboarding"
 )
 
 func TestInitResultKeepsNextCommandsOnSeparateLines(t *testing.T) {

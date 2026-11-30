@@ -20,7 +20,7 @@ If you believe you have discovered a security vulnerability in DBVault, please *
 Instead, please report security concerns privately through GitHub:
 
 1. **GitHub Private Vulnerability Reporting:**
-   Open a private advisory via [GitHub Security Advisories](https://github.com/sung2708/DBVault/security/advisories/new).
+   Open a private advisory via [GitHub Security Advisories](https://github.com/sungphan/DBVault/security/advisories/new).
 
 ### What to Include in Your Report
 To help us triage and resolve the issue quickly, please provide:

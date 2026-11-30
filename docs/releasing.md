@@ -220,7 +220,7 @@ Specific migration instructions, config schema adjustments, or prerequisite upda
 
 ### Go Install
 ```bash
-go install github.com/sung2708/DBVault/cmd/dbvault@vX.Y.Z
+go install github.com/sungphan/DBVault/cmd/dbvault@vX.Y.Z
 ```
 
 ### Pre-built Binaries
@@ -246,7 +246,7 @@ sha256sum -c checksums.txt
 
 ## Full Changelog
 
-https://github.com/sung2708/DBVault/compare/vPREVIOUS...vX.Y.Z
+https://github.com/sungphan/DBVault/compare/vPREVIOUS...vX.Y.Z
 ```
 
 *Rule:* Do not fabricate release notes. Omit empty sections rather than leaving placeholder text.
@@ -468,7 +468,7 @@ fast-forward `main` to the tested commit. If promotion changes the commit,
 validate the resulting `main` commit before tagging. Confirm the remote
 `main` contains the intended release commit and that the worktree is clean.
 Create and push the annotated release tag from `main`. The module's executable install path is
-`github.com/sung2708/DBVault/cmd/dbvault@VERSION`.
+`github.com/sungphan/DBVault/cmd/dbvault@VERSION`.
 
 The following operational tooling files must be preserved in source snapshots:
 - `Makefile`

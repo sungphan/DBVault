@@ -15,8 +15,8 @@ import (
 	"charm.land/huh/v2"
 	"charm.land/lipgloss/v2"
 	"github.com/muesli/cancelreader"
-	"github.com/sung2708/DBVault/internal/onboarding"
-	"github.com/sung2708/DBVault/internal/security"
+	"github.com/sungphan/DBVault/internal/onboarding"
+	"github.com/sungphan/DBVault/internal/security"
 	"golang.org/x/term"
 )
 

@@ -5,8 +5,8 @@ import (
 	"strings"
 
 	"github.com/charmbracelet/x/ansi"
-	"github.com/sung2708/DBVault/internal/config"
-	"github.com/sung2708/DBVault/internal/metadata"
+	"github.com/sungphan/DBVault/internal/config"
+	"github.com/sungphan/DBVault/internal/metadata"
 )
 
 // RestorePlan describes a pending restore for human review. Destination.Database

@@ -5,8 +5,8 @@ import (
 	"errors"
 
 	"github.com/spf13/cobra"
-	"github.com/sung2708/DBVault/internal/fault"
-	"github.com/sung2708/DBVault/internal/update"
+	"github.com/sungphan/DBVault/internal/fault"
+	"github.com/sungphan/DBVault/internal/update"
 )
 
 func (o *options) updateCommand() *cobra.Command {

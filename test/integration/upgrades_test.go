@@ -8,9 +8,9 @@ import (
 	"encoding/base64"
 	"testing"
 
-	"github.com/sung2708/DBVault/internal/app"
-	"github.com/sung2708/DBVault/internal/config"
-	"github.com/sung2708/DBVault/internal/metadata"
+	"github.com/sungphan/DBVault/internal/app"
+	"github.com/sungphan/DBVault/internal/config"
+	"github.com/sungphan/DBVault/internal/metadata"
 )
 
 func assertServerRecoveryUpgrade(t *testing.T, ctx context.Context, s *app.Service, m metadata.Manifest) metadata.Manifest {

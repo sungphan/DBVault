@@ -3,8 +3,8 @@ package mysql
 import (
 	"context"
 	"fmt"
-	"github.com/sung2708/DBVault/internal/config"
-	"github.com/sung2708/DBVault/internal/database"
+	"github.com/sungphan/DBVault/internal/config"
+	"github.com/sungphan/DBVault/internal/database"
 	"strings"
 )
 

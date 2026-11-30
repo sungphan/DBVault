@@ -11,9 +11,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/sung2708/DBVault/internal/config"
-	runner "github.com/sung2708/DBVault/internal/exec"
-	"github.com/sung2708/DBVault/internal/toolresolve"
+	"github.com/sungphan/DBVault/internal/config"
+	runner "github.com/sungphan/DBVault/internal/exec"
+	"github.com/sungphan/DBVault/internal/toolresolve"
 	"go.mongodb.org/mongo-driver/v2/bson"
 	"go.mongodb.org/mongo-driver/v2/mongo/options"
 )

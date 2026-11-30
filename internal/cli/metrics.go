@@ -10,8 +10,8 @@ import (
 	"time"
 
 	"github.com/spf13/cobra"
-	"github.com/sung2708/DBVault/internal/app"
-	"github.com/sung2708/DBVault/internal/storage/providers"
+	"github.com/sungphan/DBVault/internal/app"
+	"github.com/sungphan/DBVault/internal/storage/providers"
 )
 
 func (o *options) metricsCommand() *cobra.Command {

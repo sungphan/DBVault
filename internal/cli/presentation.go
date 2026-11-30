@@ -6,8 +6,8 @@ import (
 	"os"
 
 	"github.com/spf13/cobra"
-	"github.com/sung2708/DBVault/internal/presentation"
-	"github.com/sung2708/DBVault/internal/security"
+	"github.com/sungphan/DBVault/internal/presentation"
+	"github.com/sungphan/DBVault/internal/security"
 )
 
 type displayKey struct{}

@@ -13,16 +13,16 @@ import (
 	"time"
 
 	"github.com/spf13/cobra"
-	"github.com/sung2708/DBVault/internal/app"
-	"github.com/sung2708/DBVault/internal/config"
-	"github.com/sung2708/DBVault/internal/database"
-	"github.com/sung2708/DBVault/internal/fault"
-	"github.com/sung2708/DBVault/internal/notify"
-	"github.com/sung2708/DBVault/internal/presentation"
-	"github.com/sung2708/DBVault/internal/security"
-	"github.com/sung2708/DBVault/internal/storage"
-	"github.com/sung2708/DBVault/internal/storage/providers"
-	"github.com/sung2708/DBVault/internal/update"
+	"github.com/sungphan/DBVault/internal/app"
+	"github.com/sungphan/DBVault/internal/config"
+	"github.com/sungphan/DBVault/internal/database"
+	"github.com/sungphan/DBVault/internal/fault"
+	"github.com/sungphan/DBVault/internal/notify"
+	"github.com/sungphan/DBVault/internal/presentation"
+	"github.com/sungphan/DBVault/internal/security"
+	"github.com/sungphan/DBVault/internal/storage"
+	"github.com/sungphan/DBVault/internal/storage/providers"
+	"github.com/sungphan/DBVault/internal/update"
 )
 
 type Build struct{ Version, Commit, Date string }

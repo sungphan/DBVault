@@ -19,11 +19,11 @@ import (
 	awsconfig "github.com/aws/aws-sdk-go-v2/config"
 	"github.com/aws/aws-sdk-go-v2/credentials"
 	"github.com/aws/aws-sdk-go-v2/service/s3"
-	"github.com/sung2708/DBVault/internal/config"
-	"github.com/sung2708/DBVault/internal/encryption"
-	runner "github.com/sung2708/DBVault/internal/exec"
-	"github.com/sung2708/DBVault/internal/pitr"
-	"github.com/sung2708/DBVault/internal/security"
+	"github.com/sungphan/DBVault/internal/config"
+	"github.com/sungphan/DBVault/internal/encryption"
+	runner "github.com/sungphan/DBVault/internal/exec"
+	"github.com/sungphan/DBVault/internal/pitr"
+	"github.com/sungphan/DBVault/internal/security"
 	"go.yaml.in/yaml/v3"
 )
 

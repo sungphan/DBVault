@@ -10,7 +10,7 @@ import (
 	sdk "github.com/aws/aws-sdk-go-v2/service/s3"
 	"github.com/aws/aws-sdk-go-v2/service/s3/types"
 	"github.com/aws/smithy-go"
-	"github.com/sung2708/DBVault/internal/storage"
+	"github.com/sungphan/DBVault/internal/storage"
 	"io"
 	"strings"
 	"time"

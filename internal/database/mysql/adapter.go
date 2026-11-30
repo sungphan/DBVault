@@ -9,12 +9,12 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/sung2708/DBVault/internal/config"
-	"github.com/sung2708/DBVault/internal/database"
-	runner "github.com/sung2708/DBVault/internal/exec"
-	"github.com/sung2708/DBVault/internal/fault"
-	"github.com/sung2708/DBVault/internal/metadata"
-	"github.com/sung2708/DBVault/internal/toolresolve"
+	"github.com/sungphan/DBVault/internal/config"
+	"github.com/sungphan/DBVault/internal/database"
+	runner "github.com/sungphan/DBVault/internal/exec"
+	"github.com/sungphan/DBVault/internal/fault"
+	"github.com/sungphan/DBVault/internal/metadata"
+	"github.com/sungphan/DBVault/internal/toolresolve"
 )
 
 type Adapter struct {

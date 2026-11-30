@@ -3,9 +3,9 @@ package app
 import (
 	"context"
 	"errors"
-	"github.com/sung2708/DBVault/internal/config"
-	"github.com/sung2708/DBVault/internal/database"
-	"github.com/sung2708/DBVault/internal/notify"
+	"github.com/sungphan/DBVault/internal/config"
+	"github.com/sungphan/DBVault/internal/database"
+	"github.com/sungphan/DBVault/internal/notify"
 	"testing"
 )
 

@@ -8,8 +8,8 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/sung2708/DBVault/internal/doctor"
-	"github.com/sung2708/DBVault/internal/fault"
+	"github.com/sungphan/DBVault/internal/doctor"
+	"github.com/sungphan/DBVault/internal/fault"
 )
 
 func TestDoctorSQLiteJSONReport(t *testing.T) {

@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/sung2708/DBVault/internal/config"
+	"github.com/sungphan/DBVault/internal/config"
 )
 
 type fakePrompt struct {

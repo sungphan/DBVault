@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/sung2708/DBVault/internal/config"
+	"github.com/sungphan/DBVault/internal/config"
 )
 
 // Dated is one retention unit: a backup, or a native recovery chain.

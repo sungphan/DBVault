@@ -11,12 +11,12 @@ import (
 	"time"
 
 	"github.com/spf13/cobra"
-	"github.com/sung2708/DBVault/internal/doctor"
-	"github.com/sung2708/DBVault/internal/encryption"
-	"github.com/sung2708/DBVault/internal/fault"
-	"github.com/sung2708/DBVault/internal/keymanager"
-	"github.com/sung2708/DBVault/internal/storage/providers"
-	"github.com/sung2708/DBVault/internal/toolresolve"
+	"github.com/sungphan/DBVault/internal/doctor"
+	"github.com/sungphan/DBVault/internal/encryption"
+	"github.com/sungphan/DBVault/internal/fault"
+	"github.com/sungphan/DBVault/internal/keymanager"
+	"github.com/sungphan/DBVault/internal/storage/providers"
+	"github.com/sungphan/DBVault/internal/toolresolve"
 )
 
 func (o *options) doctorCommand() *cobra.Command {

@@ -15,8 +15,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/sung2708/DBVault/internal/app"
-	"github.com/sung2708/DBVault/internal/schedule"
+	"github.com/sungphan/DBVault/internal/app"
+	"github.com/sungphan/DBVault/internal/schedule"
 )
 
 func TestScheduledRecoveryAndMetricsEndpoint(t *testing.T) {

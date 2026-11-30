@@ -7,10 +7,10 @@ import (
 	"time"
 
 	"github.com/spf13/cobra"
-	"github.com/sung2708/DBVault/internal/config"
-	runner "github.com/sung2708/DBVault/internal/exec"
-	"github.com/sung2708/DBVault/internal/pitr"
-	"github.com/sung2708/DBVault/internal/storage/providers"
+	"github.com/sungphan/DBVault/internal/config"
+	runner "github.com/sungphan/DBVault/internal/exec"
+	"github.com/sungphan/DBVault/internal/pitr"
+	"github.com/sungphan/DBVault/internal/storage/providers"
 )
 
 func (o *options) pitrCommand() *cobra.Command {

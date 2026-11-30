@@ -3,8 +3,8 @@ package retention
 
 import (
 	"fmt"
-	"github.com/sung2708/DBVault/internal/config"
-	"github.com/sung2708/DBVault/internal/metadata"
+	"github.com/sungphan/DBVault/internal/config"
+	"github.com/sungphan/DBVault/internal/metadata"
 	"sort"
 	"time"
 )

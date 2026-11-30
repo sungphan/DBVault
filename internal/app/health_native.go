@@ -6,8 +6,8 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/sung2708/DBVault/internal/fault"
-	"github.com/sung2708/DBVault/internal/pitr"
+	"github.com/sungphan/DBVault/internal/fault"
+	"github.com/sungphan/DBVault/internal/pitr"
 )
 
 func (s *Service) nativeHealth(ctx context.Context, verify bool) (HealthReport, error) {

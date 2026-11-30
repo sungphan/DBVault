@@ -10,8 +10,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/sung2708/DBVault/internal/config"
-	"github.com/sung2708/DBVault/internal/fault"
+	"github.com/sungphan/DBVault/internal/config"
+	"github.com/sungphan/DBVault/internal/fault"
 )
 
 func TestInitSQLiteEndToEnd(t *testing.T) {

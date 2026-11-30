@@ -9,8 +9,8 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/sung2708/DBVault/internal/fault"
-	"github.com/sung2708/DBVault/internal/metadata"
+	"github.com/sungphan/DBVault/internal/fault"
+	"github.com/sungphan/DBVault/internal/metadata"
 )
 
 type Capabilities struct{ ConnectionTest, FullBackup, FullRestore, SelectiveBackup, SelectiveRestore, IncrementalBackup, DifferentialBackup, StreamingBackup, RecoveryDrill bool }

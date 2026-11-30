@@ -3,7 +3,7 @@ package notify
 import (
 	"context"
 	"errors"
-	"github.com/sung2708/DBVault/internal/security"
+	"github.com/sungphan/DBVault/internal/security"
 	"io"
 	"net/http"
 	"net/http/httptest"

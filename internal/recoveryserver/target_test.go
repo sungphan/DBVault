@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	runner "github.com/sung2708/DBVault/internal/exec"
+	runner "github.com/sungphan/DBVault/internal/exec"
 )
 
 type inspectRunner struct {

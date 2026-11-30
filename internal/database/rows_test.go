@@ -4,7 +4,7 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/sung2708/DBVault/internal/fault"
+	"github.com/sungphan/DBVault/internal/fault"
 )
 
 func TestCompareRows(t *testing.T) {

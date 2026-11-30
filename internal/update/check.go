@@ -19,8 +19,8 @@ import (
 )
 
 const (
-	ModulePath     = "github.com/sung2708/DBVault/cmd/dbvault"
-	ReleaseAPI     = "https://api.github.com/repos/sung2708/DBVault/releases/latest"
+	ModulePath     = "github.com/sungphan/DBVault/cmd/dbvault"
+	ReleaseAPI     = "https://api.github.com/repos/sungphan/DBVault/releases/latest"
 	CacheTTL       = 24 * time.Hour
 	RequestTimeout = 8 * time.Second
 	maxResponse    = 1 << 20
@@ -182,7 +182,7 @@ func validateRelease(release Release) error {
 }
 
 func validReleaseURL(raw, tag string) bool {
-	want := "https://github.com/sung2708/DBVault/releases/tag/" + tag
+	want := "https://github.com/sungphan/DBVault/releases/tag/" + tag
 	return raw == want
 }
 

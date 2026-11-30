@@ -6,8 +6,8 @@ import (
 	"os/signal"
 	"syscall"
 
-	"github.com/sung2708/DBVault/internal/cli"
-	"github.com/sung2708/DBVault/internal/fault"
+	"github.com/sungphan/DBVault/internal/cli"
+	"github.com/sungphan/DBVault/internal/fault"
 )
 
 var version = "dev"

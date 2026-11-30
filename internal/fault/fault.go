@@ -6,7 +6,7 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/sung2708/DBVault/internal/doctor"
+	"github.com/sungphan/DBVault/internal/doctor"
 )
 
 type Kind string

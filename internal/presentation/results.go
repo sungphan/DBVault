@@ -7,14 +7,14 @@ import (
 	"time"
 
 	"github.com/charmbracelet/x/ansi"
-	"github.com/sung2708/DBVault/internal/app"
-	"github.com/sung2708/DBVault/internal/database"
-	"github.com/sung2708/DBVault/internal/doctor"
-	"github.com/sung2708/DBVault/internal/metadata"
-	"github.com/sung2708/DBVault/internal/onboarding"
-	"github.com/sung2708/DBVault/internal/pitr"
-	"github.com/sung2708/DBVault/internal/schedule"
-	"github.com/sung2708/DBVault/internal/update"
+	"github.com/sungphan/DBVault/internal/app"
+	"github.com/sungphan/DBVault/internal/database"
+	"github.com/sungphan/DBVault/internal/doctor"
+	"github.com/sungphan/DBVault/internal/metadata"
+	"github.com/sungphan/DBVault/internal/onboarding"
+	"github.com/sungphan/DBVault/internal/pitr"
+	"github.com/sungphan/DBVault/internal/schedule"
+	"github.com/sungphan/DBVault/internal/update"
 )
 
 func (r *Renderer) Result(operation string, value any) error {

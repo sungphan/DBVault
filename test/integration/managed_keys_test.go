@@ -16,11 +16,11 @@ import (
 	"github.com/aws/aws-sdk-go-v2/aws"
 	awsconfig "github.com/aws/aws-sdk-go-v2/config"
 	"github.com/aws/aws-sdk-go-v2/service/kms"
-	"github.com/sung2708/DBVault/internal/app"
-	"github.com/sung2708/DBVault/internal/config"
-	"github.com/sung2708/DBVault/internal/database"
-	sqliteadapter "github.com/sung2708/DBVault/internal/database/sqlite"
-	"github.com/sung2708/DBVault/internal/storage/local"
+	"github.com/sungphan/DBVault/internal/app"
+	"github.com/sungphan/DBVault/internal/config"
+	"github.com/sungphan/DBVault/internal/database"
+	sqliteadapter "github.com/sungphan/DBVault/internal/database/sqlite"
+	"github.com/sungphan/DBVault/internal/storage/local"
 )
 
 func TestManagedKeysDocker(t *testing.T) {

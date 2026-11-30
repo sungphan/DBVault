@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/sung2708/DBVault/internal/schedule"
+	"github.com/sungphan/DBVault/internal/schedule"
 )
 
 func TestNativeScheduleCLIAndExecutionRoute(t *testing.T) {

@@ -8,12 +8,12 @@ import (
 	"time"
 
 	"github.com/spf13/cobra"
-	"github.com/sung2708/DBVault/internal/app"
-	"github.com/sung2708/DBVault/internal/fault"
-	"github.com/sung2708/DBVault/internal/metadata"
-	"github.com/sung2708/DBVault/internal/notify"
-	"github.com/sung2708/DBVault/internal/presentation"
-	"github.com/sung2708/DBVault/internal/storage/providers"
+	"github.com/sungphan/DBVault/internal/app"
+	"github.com/sungphan/DBVault/internal/fault"
+	"github.com/sungphan/DBVault/internal/metadata"
+	"github.com/sungphan/DBVault/internal/notify"
+	"github.com/sungphan/DBVault/internal/presentation"
+	"github.com/sungphan/DBVault/internal/storage/providers"
 )
 
 func (o *options) recoveryCommand() *cobra.Command {

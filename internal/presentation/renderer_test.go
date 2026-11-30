@@ -12,9 +12,9 @@ import (
 	"time"
 
 	"github.com/charmbracelet/x/ansi"
-	"github.com/sung2708/DBVault/internal/app"
-	"github.com/sung2708/DBVault/internal/metadata"
-	"github.com/sung2708/DBVault/internal/security"
+	"github.com/sungphan/DBVault/internal/app"
+	"github.com/sungphan/DBVault/internal/metadata"
+	"github.com/sungphan/DBVault/internal/security"
 )
 
 func enableColorEnv(t *testing.T) { t.Helper(); t.Setenv("NO_COLOR", ""); os.Unsetenv("NO_COLOR") }

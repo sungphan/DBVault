@@ -12,8 +12,8 @@ import (
 	"runtime"
 	"strings"
 
-	"github.com/sung2708/DBVault/internal/pipeline"
-	"github.com/sung2708/DBVault/internal/storage"
+	"github.com/sungphan/DBVault/internal/pipeline"
+	"github.com/sungphan/DBVault/internal/storage"
 )
 
 // Provider confines flat object keys using os.Root, including symlink resolution.

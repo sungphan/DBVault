@@ -5,12 +5,12 @@ import (
 	"fmt"
 
 	"github.com/spf13/cobra"
-	"github.com/sung2708/DBVault/internal/app"
-	"github.com/sung2708/DBVault/internal/config"
-	"github.com/sung2708/DBVault/internal/metadata"
-	"github.com/sung2708/DBVault/internal/onboarding"
-	"github.com/sung2708/DBVault/internal/presentation"
-	"github.com/sung2708/DBVault/internal/storage/providers"
+	"github.com/sungphan/DBVault/internal/app"
+	"github.com/sungphan/DBVault/internal/config"
+	"github.com/sungphan/DBVault/internal/metadata"
+	"github.com/sungphan/DBVault/internal/onboarding"
+	"github.com/sungphan/DBVault/internal/presentation"
+	"github.com/sungphan/DBVault/internal/storage/providers"
 )
 
 const (

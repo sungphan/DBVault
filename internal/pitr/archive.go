@@ -20,12 +20,12 @@ import (
 	"strings"
 	"time"
 
-	"github.com/sung2708/DBVault/internal/config"
-	"github.com/sung2708/DBVault/internal/encryption"
-	runner "github.com/sung2708/DBVault/internal/exec"
-	"github.com/sung2708/DBVault/internal/keymanager"
-	"github.com/sung2708/DBVault/internal/pipeline"
-	"github.com/sung2708/DBVault/internal/storage"
+	"github.com/sungphan/DBVault/internal/config"
+	"github.com/sungphan/DBVault/internal/encryption"
+	runner "github.com/sungphan/DBVault/internal/exec"
+	"github.com/sungphan/DBVault/internal/keymanager"
+	"github.com/sungphan/DBVault/internal/pipeline"
+	"github.com/sungphan/DBVault/internal/storage"
 )
 
 type Record struct {

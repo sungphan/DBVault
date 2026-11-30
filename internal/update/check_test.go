@@ -16,7 +16,7 @@ import (
 )
 
 func releaseResponse(tag string, prerelease, draft bool) string {
-	return fmt.Sprintf(`{"tag_name":%q,"html_url":%q,"prerelease":%t,"draft":%t,"published_at":"2026-09-30T12:00:00Z"}`, tag, "https://github.com/sung2708/DBVault/releases/tag/"+tag, prerelease, draft)
+	return fmt.Sprintf(`{"tag_name":%q,"html_url":%q,"prerelease":%t,"draft":%t,"published_at":"2026-09-30T12:00:00Z"}`, tag, "https://github.com/sungphan/DBVault/releases/tag/"+tag, prerelease, draft)
 }
 
 func testChecker(t *testing.T, body string, status int) (*Checker, *atomic.Int32) {

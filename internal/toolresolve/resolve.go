@@ -11,7 +11,7 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/sung2708/DBVault/internal/fault"
+	"github.com/sungphan/DBVault/internal/fault"
 )
 
 type Lookup interface{ LookPath(string) (string, error) }

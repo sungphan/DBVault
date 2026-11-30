@@ -2,7 +2,7 @@ package app
 
 import (
 	"context"
-	"github.com/sung2708/DBVault/internal/database"
+	"github.com/sungphan/DBVault/internal/database"
 	"os"
 	"path/filepath"
 	"sync"

@@ -9,6 +9,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [v0.10.1] - 2026-11-30
+
+### Changed
+- Migrate the GitHub repository references and Go module to
+  `github.com/sungphan/DBVault`. Install this release with
+  `go install github.com/sungphan/DBVault/cmd/dbvault@v0.10.1`.
+- Point the CLI update check and release documentation to the new GitHub
+  namespace. New GitHub Container Registry images use `ghcr.io/sungphan/dbvault`.
+
 ## [v0.10.0] - 2026-11-27
 
 ### Added

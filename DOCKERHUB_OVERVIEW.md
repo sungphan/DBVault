@@ -54,6 +54,6 @@ The image runs DBVault; it does not start a database server. Your database must 
 
 ## Documentation
 
-- [README and setup guide](https://github.com/sung2708/DBVault#readme)
-- [Configuration and other documentation](https://github.com/sung2708/DBVault/tree/main/docs)
-- [Apache License 2.0](https://github.com/sung2708/DBVault/blob/main/LICENSE)
+- [README and setup guide](https://github.com/sungphan/DBVault#readme)
+- [Configuration and other documentation](https://github.com/sungphan/DBVault/tree/main/docs)
+- [Apache License 2.0](https://github.com/sungphan/DBVault/blob/main/LICENSE)

@@ -6,7 +6,7 @@ import (
 	"testing"
 
 	"github.com/charmbracelet/x/ansi"
-	"github.com/sung2708/DBVault/internal/app"
+	"github.com/sungphan/DBVault/internal/app"
 )
 
 func TestHealthTerminalPolicies(t *testing.T) {

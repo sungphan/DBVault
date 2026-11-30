@@ -108,7 +108,7 @@ validation remain future milestones. See
 Phase 1 delivered an end-to-end backup and restore workflow for PostgreSQL to local storage.
 
 ### Targeted Deliverables:
-- [x] **Go Module:** Go 1.26+ (`github.com/sung2708/DBVault`).
+- [x] **Go Module:** Go 1.26+ (`github.com/sungphan/DBVault`).
 - [x] **CLI:** backup, restore, test, list, verify, inspect, delete, cleanup, config, version.
 - [x] **PostgreSQL:** custom archives with pg_dump/pg_restore and authenticated psql preflight.
 - [x] **Streaming Pipeline:** pipe error propagation and stored-byte SHA-256.
