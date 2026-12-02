@@ -140,6 +140,15 @@ jobs:
                 test "$(id -g)" = 999
                 test "$(apk version -t "$(apk info -v | grep "^musl-" | sed s/musl-//)" 1.2.6-r3)" != "<"
                 test "$(apk version -t "$(apk info -v | grep "^krb5-libs-" | sed s/krb5-libs-//)" 1.22.3-r0)" != "<"
+                for package in libssl3 libcrypto3 busybox ssl_client; do
+                  case "$package" in
+                    libssl3|libcrypto3) minimum=3.5.10-r0 ;;
+                    *) minimum=1.37.0-r32 ;;
+                  esac
+                  installed=$(apk info -v | grep "^${package}-[0-9]" | sed "s/^${package}-//")
+                  test -n "$installed"
+                  test "$(apk version -t "$installed" "$minimum")" != "<"
+                done
                 test ! -e /usr/bin/mongod
                 test ! -e /usr/local/bin/postgres
               fi

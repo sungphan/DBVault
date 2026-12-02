@@ -67,6 +67,8 @@ RUN set -eu; \
 FROM alpine:3.24 AS mongodb
 RUN apk upgrade --no-cache \
     && apk add --no-cache ca-certificates krb5-libs tzdata \
+        'libssl3>=3.5.10-r0' 'libcrypto3>=3.5.10-r0' \
+        'busybox>=1.37.0-r32' 'ssl_client>=1.37.0-r32' \
     && delgroup ping \
     && addgroup -g 999 -S mongodb \
     && adduser -u 999 -S -D -H -G mongodb -h /data/db mongodb \
@@ -93,7 +95,9 @@ FROM alpine:3.24 AS postgres
 ARG POSTGRES_MAJOR
 LABEL io.dbvault.postgres-major=${POSTGRES_MAJOR}
 RUN apk upgrade --no-cache \
-    && apk add --no-cache ca-certificates krb5-libs libldap libedit libssl3 libcrypto3 \
+    && apk add --no-cache ca-certificates krb5-libs libldap libedit \
+        'libssl3>=3.5.10-r0' 'libcrypto3>=3.5.10-r0' \
+        'busybox>=1.37.0-r32' 'ssl_client>=1.37.0-r32' \
         lz4-libs zstd-libs zlib tzdata \
     && delgroup ping \
     && addgroup -g 999 -S postgres \

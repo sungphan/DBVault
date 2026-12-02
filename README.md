@@ -56,6 +56,9 @@ recovery drills and [independent monitoring](docs/independent-monitoring.md).
 The AWS live verification fixture is available, and live S3/KMS/Object Lock
 verification is pending. See the [verification procedure](docs/testing.md#release-verification-on-aws).
 
+DBVault `v0.10.2` updates OpenSSL and BusyBox in the PostgreSQL and MongoDB
+container images.
+
 DBVault `v0.10.1` moves Go installation and GitHub Container Registry images
 to the `sungphan` namespace.
 
@@ -206,7 +209,7 @@ server major; Oracle MySQL clients must match its 8.x release series.
 Install the CLI from the tagged release:
 
 ```bash
-go install github.com/sungphan/DBVault/cmd/dbvault@v0.10.1
+go install github.com/sungphan/DBVault/cmd/dbvault@v0.10.2
 ```
 
 **Add Go's binary directory to `PATH` after installation.** `go install` places

@@ -9,6 +9,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [v0.10.2] - 2026-12-02
+
+### Security
+- Require OpenSSL 3.5.10-r0 and BusyBox/ssl_client 1.37.0-r32 or newer in
+  Alpine 3.24 PostgreSQL and MongoDB images, with CI checks for the patched
+  package versions.
+
 ## [v0.10.1] - 2026-11-30
 
 ### Changed

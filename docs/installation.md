@@ -1,6 +1,6 @@
 # Installation Guide
 
-Install DBVault `v0.10.1` with Go below or download the archive for your platform from GitHub Releases.
+Install DBVault `v0.10.2` with Go below or download the archive for your platform from GitHub Releases.
 
 Binary/container assets become available after the release workflow succeeds.
 For a monitoring host, follow [independent monitoring](independent-monitoring.md):
@@ -25,7 +25,7 @@ uses `mongodump` and `mongorestore` for backup and restore.
 ## Install with Go
 
 ```bash
-go install github.com/sungphan/DBVault/cmd/dbvault@v0.10.1
+go install github.com/sungphan/DBVault/cmd/dbvault@v0.10.2
 dbvault --help
 dbvault version
 dbvault update check
@@ -216,10 +216,21 @@ tools. Images up to v0.9.2 packaged 100.20.0 from commit
 `7536fd7f3d67f5115de3eb2e271b327b7ce329b9`.
 The runtime includes the Kerberos libraries required by GSSAPI.
 
+PostgreSQL and MongoDB runtime builds require OpenSSL (`libssl3` and
+`libcrypto3`) 3.5.10-r0 or newer and BusyBox/ssl_client 1.37.0-r32 or newer
+from Alpine 3.24. These minimums include the November/December 2026 security
+fixes; CI checks the installed versions. Rebuild the images to update existing
+deployments. See the [OpenSSL advisory](https://openssl-library.org/news/secadv/20261124.txt)
+and [Alpine BusyBox advisory](https://security.alpinelinux.org/vuln/CVE-2026-140044).
+
 Docker Scout may report CVE-2026-107891 against musl 1.2.6-r3 by applying
 the edge branch's r6 threshold. Alpine's security tracker confirms that
 the 3.24 branch is fixed in 1.2.6-r3. CI checks this branch's minimum
 version. See the [Alpine advisory](https://security.alpinelinux.org/vuln/CVE-2026-107891).
+Likewise, Scout may apply edge's BusyBox 1.38.0-r9 threshold to
+CVE-2026-140044; Alpine 3.24 is fixed in 1.37.0-r32. Check the installed
+package against the branch-specific advisory before treating a residual
+scanner alert as an unpatched package.
 Scan each final image digest because advisory data changes over time.
 PostgreSQL 17/18 images and the MongoDB 100.20.1 rebuild start with `v0.10.0`.
 See the changelog for the client updates shipped in `v0.9.2`.
