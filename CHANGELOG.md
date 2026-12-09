@@ -9,6 +9,33 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [v0.10.3] - 2026-12-09
+
+### Security
+- Build PostgreSQL and MongoDB images on Alpine 3.25 with musl 1.2.6-r7 and
+  BusyBox/ssl_client 1.38.0-r9, clearing the Docker Scout findings for
+  CVE-2026-107891 and CVE-2026-140044.
+- Apply all pending Oracle Linux 9 errata in the MySQL image, including the
+  zstd fix for CVE-2026-124851 and the glib2, libmodulemd and GCC runtime
+  updates.
+- Build with Go 1.26.12, and rebuild MongoDB Database Tools with
+  golang.org/x/net 0.64.0 and golang.org/x/crypto 0.60.0.
+- Fail CI and release image builds on fixable high or critical vulnerabilities,
+  and sign release images with Sigstore keyless signatures.
+
+### Changed
+- Upload large S3 objects with the AWS SDK transfer manager
+  (`feature/s3/transfermanager`), replacing the deprecated `feature/s3/manager`.
+  Conditional writes, Object Lock retention, server-side encryption and
+  aborting failed multipart uploads behave as before.
+- Pin every container base image by digest, and rebuild the latest release's
+  images weekly so published tags receive OS security updates.
+- Update AWS SDK, Azure SDK and modernc.org/sqlite dependencies.
+
+### Fixed
+- Sync local storage directory after successful deletions on POSIX so an
+  interrupted cleanup can resume with its manifest, archive and marker in order.
+
 ## [v0.10.2] - 2026-12-02
 
 ### Security

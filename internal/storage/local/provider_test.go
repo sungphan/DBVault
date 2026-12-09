@@ -6,6 +6,7 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"sync"
 	"testing"
@@ -42,6 +43,28 @@ func TestLifecycle(t *testing.T) {
 	}
 	if ok, err := p.Exists(ctx, "db.dump"); ok || err != nil {
 		t.Fatal(ok, err)
+	}
+}
+
+func TestNewEnforcesPrivatePermissions(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("Windows directory access is controlled by ACLs")
+	}
+	dir := t.TempDir()
+	if err := os.Chmod(dir, 0777); err != nil {
+		t.Fatal(err)
+	}
+	p, err := New(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer p.Close()
+	info, err := os.Stat(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := info.Mode().Perm(); got != 0700 {
+		t.Fatalf("permissions = %04o, want 0700", got)
 	}
 }
 

@@ -4,12 +4,14 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"io"
+	"strings"
+
 	"github.com/Azure/azure-sdk-for-go/sdk/azcore"
 	"github.com/Azure/azure-sdk-for-go/sdk/storage/azblob"
 	"github.com/Azure/azure-sdk-for-go/sdk/storage/azblob/blob"
+	"github.com/Azure/azure-sdk-for-go/sdk/storage/azblob/blockblob"
 	"github.com/sungphan/DBVault/internal/storage"
-	"io"
-	"strings"
 )
 
 type Provider struct {
@@ -18,13 +20,70 @@ type Provider struct {
 	Namespace storage.Namespace
 }
 
+const (
+	minBlockSize  int64 = 8 << 20
+	maxBlockSize  int64 = 128 << 20
+	maxUploadSize       = int64(blockblob.MaxBlocks) * maxBlockSize
+)
+
+var errUploadTooLarge = errors.New("Azure upload exceeds supported maximum size of 6.1 TiB")
+
+func uploadBlockSize(size int64) (int64, error) {
+	if size < 0 {
+		// shortcut: unknown-size streams cap at 50,000 128 MiB blocks (~6.1 TiB); raise when larger backups are needed.
+		return maxBlockSize, nil
+	}
+	if size > maxUploadSize {
+		return 0, errUploadTooLarge
+	}
+	blockSize := minBlockSize
+	if size > 0 {
+		if required := (size-1)/int64(blockblob.MaxBlocks) + 1; required > blockSize {
+			blockSize = required
+		}
+	}
+	return blockSize, nil
+}
+
+type uploadLimitReader struct {
+	r         io.Reader
+	remaining int64
+}
+
+func (r *uploadLimitReader) Read(p []byte) (int, error) {
+	if len(p) == 0 {
+		return 0, nil
+	}
+	if r.remaining == 0 {
+		var extra [1]byte
+		if n, err := r.r.Read(extra[:]); n > 0 {
+			return 0, errUploadTooLarge
+		} else {
+			return 0, err
+		}
+	}
+	if int64(len(p)) > r.remaining {
+		p = p[:int(r.remaining)]
+	}
+	n, err := r.r.Read(p)
+	r.remaining -= int64(n)
+	return n, err
+}
+
 func (p *Provider) Put(ctx context.Context, key string, r io.Reader, size int64) error {
 	k, err := p.Namespace.Object(key)
 	if err != nil {
 		return err
 	}
+	blockSize, err := uploadBlockSize(size)
+	if err != nil {
+		return err
+	}
 	star := azcore.ETag("*")
-	_, err = p.Client.UploadStream(ctx, p.Container, k, storage.SizedReader(r, size), &azblob.UploadStreamOptions{BlockSize: 8 << 20, Concurrency: 1, AccessConditions: &blob.AccessConditions{ModifiedAccessConditions: &blob.ModifiedAccessConditions{IfNoneMatch: &star}}})
+	if size < 0 {
+		r = &uploadLimitReader{r: r, remaining: maxUploadSize}
+	}
+	_, err = p.Client.UploadStream(ctx, p.Container, k, storage.SizedReader(r, size), &azblob.UploadStreamOptions{BlockSize: blockSize, Concurrency: 1, AccessConditions: &blob.AccessConditions{ModifiedAccessConditions: &blob.ModifiedAccessConditions{IfNoneMatch: &star}}})
 	return err
 }
 func (p *Provider) Get(ctx context.Context, key string) (io.ReadCloser, error) {

@@ -10,9 +10,11 @@ import (
 	"github.com/sungphan/DBVault/internal/fault"
 )
 
-var version = "dev"
-var commit = "unknown"
-var buildDate = "unknown"
+var (
+	version   = "dev"
+	commit    = "unknown"
+	buildDate = "unknown"
+)
 
 func main() {
 	ctx, cancel := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)

@@ -10,6 +10,7 @@ import (
 	"path/filepath"
 	"strconv"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
@@ -206,18 +207,74 @@ func TestHealthLatestTargetAndCheapDefault(t *testing.T) {
 
 type catalogReadCounter struct {
 	storage.Provider
-	gets  map[string]int
-	lists int
+	mu            sync.Mutex
+	gets          map[string]int
+	lists         int
+	existsCalls   int
+	activeGets    int
+	maxActiveGets int
+	getDelay      time.Duration
 }
 
 func (s *catalogReadCounter) Get(ctx context.Context, key string) (io.ReadCloser, error) {
+	s.mu.Lock()
 	s.gets[key]++
+	manifest := strings.HasSuffix(key, ".meta.json")
+	if manifest {
+		s.activeGets++
+		if s.activeGets > s.maxActiveGets {
+			s.maxActiveGets = s.activeGets
+		}
+	}
+	s.mu.Unlock()
+	if manifest {
+		defer func() {
+			s.mu.Lock()
+			s.activeGets--
+			s.mu.Unlock()
+		}()
+		if s.getDelay > 0 {
+			time.Sleep(s.getDelay)
+		}
+	}
 	return s.Provider.Get(ctx, key)
 }
 
 func (s *catalogReadCounter) List(ctx context.Context, prefix string) ([]storage.ObjectMetadata, error) {
+	s.mu.Lock()
 	s.lists++
+	s.mu.Unlock()
 	return s.Provider.List(ctx, prefix)
+}
+
+func (s *catalogReadCounter) Exists(ctx context.Context, key string) (bool, error) {
+	s.mu.Lock()
+	s.existsCalls++
+	s.mu.Unlock()
+	return s.Provider.Exists(ctx, key)
+}
+
+func TestCatalogUsesInventoryAndParallelManifestReads(t *testing.T) {
+	ctx := context.Background()
+	s, _, _ := setup(t, "none")
+	s.Config.Database.Type = "postgres"
+	for range 4 {
+		if _, err := s.Backup(ctx, "full", false); err != nil {
+			t.Fatal(err)
+		}
+	}
+	store := &catalogReadCounter{Provider: s.Store, gets: make(map[string]int), getDelay: 5 * time.Millisecond}
+	s.Store = store
+	items, err := s.List(ctx, "")
+	if err != nil || len(items) != 4 {
+		t.Fatalf("catalog entries=%d err=%v", len(items), err)
+	}
+	store.mu.Lock()
+	activeGets, existsCalls := store.maxActiveGets, store.existsCalls
+	store.mu.Unlock()
+	if activeGets < 2 || existsCalls != 0 {
+		t.Fatalf("parallel manifest reads=%d artifact existence requests=%d", activeGets, existsCalls)
+	}
 }
 
 func TestHealthSelectsScopeAndWatchCachesLegacyEvidence(t *testing.T) {

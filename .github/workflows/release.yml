@@ -7,114 +7,14 @@ permissions:
 jobs:
   images:
     needs: [validate, publish]
-    runs-on: ubuntu-latest
     permissions:
       contents: read
       packages: write
-    strategy:
-      fail-fast: false
-      matrix:
-        # One PostgreSQL image per server major: clients must match it.
-        # The unsuffixed Docker Hub postgres tags keep pointing at PostgreSQL 16.
-        include:
-          - target: postgres
-            postgres_major: '16'
-            suffix: postgres16
-            hub: postgres16
-            hub_legacy: postgres
-          - target: postgres
-            postgres_major: '17'
-            suffix: postgres17
-            hub: postgres17
-          - target: postgres
-            postgres_major: '18'
-            suffix: postgres18
-            hub: postgres18
-          - target: mysql
-            suffix: mysql8.4
-            hub: mysql
-          - target: mongodb
-            suffix: mongodb8
-            hub: mongodb
-          - target: sqlite
-            suffix: sqlite
-            hub: sqlite
-    steps:
-      - uses: actions/checkout@v7
-      - name: Resolve registry name and build time
-        id: image
-        shell: bash
-        run: |
-          echo "name=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_OUTPUT"
-          echo "built=$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$GITHUB_OUTPUT"
-      - uses: docker/setup-qemu-action@v4
-      - uses: docker/setup-buildx-action@v4
-      - uses: docker/login-action@v4
-        with:
-          registry: ghcr.io
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
-      - uses: docker/login-action@v4
-        with:
-          registry: docker.io
-          username: ${{ secrets.DOCKERHUB_USERNAME }}
-          password: ${{ secrets.DOCKERHUB_TOKEN }}
-      - uses: docker/build-push-action@v7
-        with:
-          context: .
-          target: ${{ matrix.target }}
-          platforms: linux/amd64,linux/arm64
-          push: true
-          tags: |
-            ${{ steps.image.outputs.name }}:${{ github.ref_name }}-${{ matrix.suffix }}
-            sungp2708/dbvault:${{ github.ref_name }}-${{ matrix.hub }}
-            ${{ matrix.hub_legacy && format('sungp2708/dbvault:{0}-{1}', github.ref_name, matrix.hub_legacy) || '' }}
-          build-args: |
-            VERSION=${{ github.ref_name }}
-            COMMIT=${{ github.sha }}
-            BUILD_DATE=${{ steps.image.outputs.built }}
-            POSTGRES_MAJOR=${{ matrix.postgres_major || '16' }}
-          labels: |
-            org.opencontainers.image.source=https://github.com/${{ github.repository }}
-            org.opencontainers.image.version=${{ github.ref_name }}
-            org.opencontainers.image.revision=${{ github.sha }}
-          provenance: true
-          sbom: true
-          cache-from: type=gha,scope=image-${{ matrix.suffix }}
-          cache-to: type=gha,mode=max,scope=image-${{ matrix.suffix }}
-  dockerhub-aliases:
-    needs: images
-    runs-on: ubuntu-latest
-    concurrency:
-      group: dockerhub-release-aliases
-      queue: max
-    steps:
-      - name: Check whether this is the latest stable release
-        id: latest
-        env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
-        run: |
-          latest="$(gh api "repos/$GH_REPO/releases/latest" --jq .tag_name)"
-          if [[ "$latest" == "$GITHUB_REF_NAME" ]]; then
-            echo "promote=true" >> "$GITHUB_OUTPUT"
-          fi
-      - uses: docker/setup-buildx-action@v4
-        if: steps.latest.outputs.promote == 'true'
-      - uses: docker/login-action@v4
-        if: steps.latest.outputs.promote == 'true'
-        with:
-          registry: docker.io
-          username: ${{ secrets.DOCKERHUB_USERNAME }}
-          password: ${{ secrets.DOCKERHUB_TOKEN }}
-      - name: Promote versioned images
-        if: steps.latest.outputs.promote == 'true'
-        run: |
-          for engine in postgres postgres16 postgres17 postgres18 mysql mongodb sqlite; do
-            docker buildx imagetools create \
-              --tag "sungp2708/dbvault:$engine" \
-              "sungp2708/dbvault:$GITHUB_REF_NAME-$engine"
-          done
+      id-token: write
+    uses: ./.github/workflows/images.yml
+    with:
+      ref: ${{ github.ref_name }}
+    secrets: inherit
   validate:
     # MongoDB 8.0 rejects Linux kernels 6.19 through 7.0.13.
     runs-on: ubuntu-22.04

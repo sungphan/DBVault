@@ -18,7 +18,8 @@ import (
 // Never steal a lock left by a crashed owner; operators inspect it first.
 func (s *Service) lock(ctx context.Context) (func(*error), error) {
 	const key = "dbvault_pitr.lock"
-	if err := s.Store.Put(ctx, key, bytes.NewReader([]byte("DBVault native chain operation in progress\n")), -1); err != nil {
+	payload := []byte("DBVault native chain operation in progress\n")
+	if err := s.Store.Put(ctx, key, bytes.NewReader(payload), int64(len(payload))); err != nil {
 		return nil, fmt.Errorf("native chain locked or storage unavailable; inspect dbvault_pitr.lock after a crashed operation: %w", err)
 	}
 	return func(operationErr *error) {

@@ -42,19 +42,8 @@ Both queries should print `hello DBVault`. For PostgreSQL and other engines, see
 
 ## Current Project Status
 
-Version `v0.9.0` expands interactive backup selection. In a terminal,
-`restore`, `export`, `inspect`, `verify` and `delete` can select a backup when
-`--target` is omitted. Search with `/`, including by full backup name. An
-interactive restore to an existing destination requires typing its name.
-See [terminal UI](docs/terminal-ui.md) for confirmation and automation behavior.
-
-Version `v0.8.0` reduced temporary disk use for
-unencrypted logical restores, preserved archives when manifest publication was
-uncertain, and added retries for interrupted backup deletions. See the [PostgreSQL restore baseline](docs/testing.md#postgresql-local-restore-baseline-for-v080).
-It retains native WAL/binlog/oplog recovery, managed encryption keys, scheduled
-recovery drills and [independent monitoring](docs/independent-monitoring.md).
-The AWS live verification fixture is available, and live S3/KMS/Object Lock
-verification is pending. See the [verification procedure](docs/testing.md#release-verification-on-aws).
+DBVault `v0.10.3` updates container security packages, pins base images,
+scans and signs release images, and refreshes the latest release images weekly.
 
 DBVault `v0.10.2` updates OpenSSL and BusyBox in the PostgreSQL and MongoDB
 container images.
@@ -65,6 +54,19 @@ to the `sungphan` namespace.
 DBVault `v0.10.0` adds PostgreSQL 17 and 18 images and MongoDB Database
 Tools 100.20.1. Download the [v0.10.0 release archive](https://github.com/sungphan/DBVault/releases/tag/v0.10.0) for your platform.
 See the [container build details](docs/installation.md#container-security-updates).
+
+Version `v0.9.0` added interactive backup selection. In a terminal,
+`restore`, `export`, `inspect`, `verify` and `delete` can select a backup when
+`--target` is omitted. Search with `/`, including by full backup name. An
+interactive restore to an existing destination requires typing its name.
+See [terminal UI](docs/terminal-ui.md) for confirmation and automation behavior.
+
+Version `v0.8.0` reduced temporary disk use for unencrypted logical restores,
+preserved archives when manifest publication was uncertain, and added retries
+for interrupted backup deletions. See the [PostgreSQL restore baseline](docs/testing.md#postgresql-local-restore-baseline-for-v080).
+Current native recovery, managed encryption, scheduled drills and independent
+monitoring are documented in their [guides](docs/independent-monitoring.md).
+Live S3/KMS/Object Lock verification remains pending; see the [verification procedure](docs/testing.md#release-verification-on-aws).
 
 See the [changelog](CHANGELOG.md).
 
@@ -209,7 +211,7 @@ server major; Oracle MySQL clients must match its 8.x release series.
 Install the CLI from the tagged release:
 
 ```bash
-go install github.com/sungphan/DBVault/cmd/dbvault@v0.10.2
+go install github.com/sungphan/DBVault/cmd/dbvault@v0.10.3
 ```
 
 **Add Go's binary directory to `PATH` after installation.** `go install` places

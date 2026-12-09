@@ -1,0 +1,205 @@
+name: Images
+# Builds, scans, signs and publishes the release container images. Called by the
+# release workflow for a new tag and by the weekly refresh for the latest release.
+on:
+  workflow_call:
+    inputs:
+      ref:
+        description: Release tag to build, for example v0.10.3.
+        required: true
+        type: string
+      refresh:
+        description: Rebuild without layer cache so OS package updates are applied.
+        required: false
+        type: boolean
+        default: false
+      sqlite_base:
+        description: Current digest-pinned SQLite base image for scheduled refreshes.
+        required: false
+        type: string
+permissions:
+  contents: read
+jobs:
+  scan:
+    runs-on: ${{ matrix.platform.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        platform:
+          - {name: amd64, value: linux/amd64, runner: ubuntu-latest}
+          - {name: arm64, value: linux/arm64, runner: ubuntu-22.04-arm}
+        image:
+          - {target: postgres, postgres_major: '16', suffix: postgres16}
+          - {target: postgres, postgres_major: '17', suffix: postgres17}
+          - {target: postgres, postgres_major: '18', suffix: postgres18}
+          - {target: mysql, suffix: mysql8.4}
+          - {target: mongodb, suffix: mongodb8}
+          - {target: sqlite, suffix: sqlite}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref }}
+      - name: Resolve build time and revision
+        id: image
+        shell: bash
+        run: |
+          echo "built=$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$GITHUB_OUTPUT"
+          echo "revision=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+      - uses: docker/setup-buildx-action@v4
+      - name: Build image for scanning
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          target: ${{ matrix.image.target }}
+          platforms: ${{ matrix.platform.value }}
+          load: true
+          pull: true
+          no-cache: ${{ inputs.refresh }}
+          tags: dbvault:scan
+          build-args: |
+            VERSION=${{ inputs.ref }}
+            COMMIT=${{ steps.image.outputs.revision }}
+            BUILD_DATE=${{ steps.image.outputs.built }}
+            POSTGRES_MAJOR=${{ matrix.image.postgres_major || '16' }}
+          build-contexts: |
+            ${{ matrix.image.target == 'sqlite' && inputs.sqlite_base != '' && format('sqlite-base=docker-image://{0}', inputs.sqlite_base) || '' }}
+          cache-from: type=gha,scope=image-${{ matrix.image.suffix }}
+      - name: Block fixable high and critical vulnerabilities
+        uses: anchore/scan-action@11983a512817154c80a9db660c1a184be7513ed6 # v7.4.3
+        with:
+          image: dbvault:scan
+          fail-build: true
+          severity-cutoff: high
+          only-fixed: true
+          output-format: table
+  images:
+    needs: scan
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+    strategy:
+      fail-fast: false
+      matrix:
+        # One PostgreSQL image per server major: clients must match it.
+        # The unsuffixed Docker Hub postgres tags keep pointing at PostgreSQL 16.
+        include:
+          - target: postgres
+            postgres_major: '16'
+            suffix: postgres16
+            hub: postgres16
+            hub_legacy: postgres
+          - target: postgres
+            postgres_major: '17'
+            suffix: postgres17
+            hub: postgres17
+          - target: postgres
+            postgres_major: '18'
+            suffix: postgres18
+            hub: postgres18
+          - target: mysql
+            suffix: mysql8.4
+            hub: mysql
+          - target: mongodb
+            suffix: mongodb8
+            hub: mongodb
+          - target: sqlite
+            suffix: sqlite
+            hub: sqlite
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref }}
+      - name: Resolve registry name, revision and build time
+        id: image
+        shell: bash
+        run: |
+          echo "name=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_OUTPUT"
+          echo "built=$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$GITHUB_OUTPUT"
+          echo "revision=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+      - uses: docker/setup-qemu-action@v4
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/login-action@v4
+        with:
+          registry: docker.io
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+      - name: Build and push
+        id: push
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          target: ${{ matrix.target }}
+          platforms: linux/amd64,linux/arm64
+          push: true
+          pull: true
+          no-cache: ${{ inputs.refresh }}
+          tags: |
+            ${{ steps.image.outputs.name }}:${{ inputs.ref }}-${{ matrix.suffix }}
+            sungp2708/dbvault:${{ inputs.ref }}-${{ matrix.hub }}
+            ${{ matrix.hub_legacy && format('sungp2708/dbvault:{0}-{1}', inputs.ref, matrix.hub_legacy) || '' }}
+          build-args: |
+            VERSION=${{ inputs.ref }}
+            COMMIT=${{ steps.image.outputs.revision }}
+            BUILD_DATE=${{ steps.image.outputs.built }}
+            POSTGRES_MAJOR=${{ matrix.postgres_major || '16' }}
+          build-contexts: |
+            ${{ matrix.target == 'sqlite' && inputs.sqlite_base != '' && format('sqlite-base=docker-image://{0}', inputs.sqlite_base) || '' }}
+          labels: |
+            org.opencontainers.image.source=https://github.com/${{ github.repository }}
+            org.opencontainers.image.version=${{ inputs.ref }}
+            org.opencontainers.image.revision=${{ steps.image.outputs.revision }}
+          provenance: true
+          sbom: true
+          cache-from: type=gha,scope=image-${{ matrix.suffix }}
+          cache-to: type=gha,mode=max,scope=image-${{ matrix.suffix }}
+      - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+      - name: Sign the pushed images with the workflow identity
+        env:
+          DIGEST: ${{ steps.push.outputs.digest }}
+          GHCR: ${{ steps.image.outputs.name }}
+        run: |
+          cosign sign --yes "$GHCR@$DIGEST"
+          cosign sign --yes "docker.io/sungp2708/dbvault@$DIGEST"
+  dockerhub-aliases:
+    needs: images
+    runs-on: ubuntu-latest
+    concurrency:
+      group: dockerhub-release-aliases
+      queue: max
+    steps:
+      - name: Check whether this is the latest stable release
+        id: latest
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          REF: ${{ inputs.ref }}
+        run: |
+          latest="$(gh api "repos/$GH_REPO/releases/latest" --jq .tag_name)"
+          if [[ "$latest" == "$REF" ]]; then
+            echo "promote=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: docker/setup-buildx-action@v4
+        if: steps.latest.outputs.promote == 'true'
+      - uses: docker/login-action@v4
+        if: steps.latest.outputs.promote == 'true'
+        with:
+          registry: docker.io
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+      - name: Promote versioned images
+        if: steps.latest.outputs.promote == 'true'
+        env:
+          REF: ${{ inputs.ref }}
+        run: |
+          for engine in postgres postgres16 postgres17 postgres18 mysql mongodb sqlite; do
+            docker buildx imagetools create \
+              --tag "sungp2708/dbvault:$engine" \
+              "sungp2708/dbvault:$REF-$engine"
+          done

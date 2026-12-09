@@ -1,6 +1,6 @@
 # Installation Guide
 
-Install DBVault `v0.10.2` with Go below or download the archive for your platform from GitHub Releases.
+Install DBVault `v0.10.3` with Go below or download the archive for your platform from GitHub Releases.
 
 Binary/container assets become available after the release workflow succeeds.
 For a monitoring host, follow [independent monitoring](independent-monitoring.md):
@@ -10,7 +10,7 @@ Python 3 and is shipped in the source tree under `scripts/monitor-backups.py`.
 
 This document describes how to install DBVault, configure native database dependencies across supported operating systems, and verify your environment.
 
-The current source requires Go 1.26.0 or later and specifies Go 1.26.11 as its
+The current source requires Go 1.26.0 or later and specifies Go 1.26.12 as its
 preferred toolchain. CI reads the toolchain selection from `go.mod`.
 Published releases include binary archives. The tag-triggered workflow builds
 Linux amd64/arm64, macOS amd64/arm64 and Windows amd64, injecting the real tag,
@@ -25,7 +25,7 @@ uses `mongodump` and `mongorestore` for backup and restore.
 ## Install with Go
 
 ```bash
-go install github.com/sungphan/DBVault/cmd/dbvault@v0.10.2
+go install github.com/sungphan/DBVault/cmd/dbvault@v0.10.3
 dbvault --help
 dbvault version
 dbvault update check
@@ -173,7 +173,8 @@ is required. Both source and restore destination files must already exist.
 
 `docker build --target postgres -t dbvault:postgres .` builds the default image.
 Use `--target mysql`, `mongodb` or `sqlite` for other engines. The current
-Dockerfile builds the PostgreSQL and MongoDB client images on Alpine 3.24.
+Dockerfile builds the PostgreSQL and MongoDB client images on Alpine 3.25.
+Every base image is pinned by digest; Dependabot proposes digest updates.
 PostgreSQL clients come from the official PostgreSQL Alpine image selected by
 the `POSTGRES_MAJOR` build argument: 16 (default), 17 or 18, for example
 `docker build --target postgres --build-arg POSTGRES_MAJOR=18 -t dbvault:postgres18 .`.
@@ -209,28 +210,41 @@ Both runtimes include CA certificates and timezone data.
 
 The MongoDB Tools rebuild starts from upstream source commit
 `99fd6bc7140e31e0287a9b4ef7e03194d834c7f0` (the 100.20.1 security release),
-verified by SHA-256 in the Dockerfile. Its Go dependencies use x/net 0.63.0
-and x/crypto 0.59.0. The reported source commit ends with `-dbvault` to
+verified by SHA-256 in the Dockerfile. Its Go dependencies use x/net 0.64.0
+and x/crypto 0.60.0. The reported source commit ends with `-dbvault` to
 identify the rebuild. CI tests archive restore in both directions with upstream
 tools. Images up to v0.9.2 packaged 100.20.0 from commit
 `7536fd7f3d67f5115de3eb2e271b327b7ce329b9`.
 The runtime includes the Kerberos libraries required by GSSAPI.
 
 PostgreSQL and MongoDB runtime builds require OpenSSL (`libssl3` and
-`libcrypto3`) 3.5.10-r0 or newer and BusyBox/ssl_client 1.37.0-r32 or newer
-from Alpine 3.24. These minimums include the November/December 2026 security
-fixes; CI checks the installed versions. Rebuild the images to update existing
-deployments. See the [OpenSSL advisory](https://openssl-library.org/news/secadv/20261124.txt)
+`libcrypto3`) 3.5.10-r0 or newer, musl 1.2.6-r7 or newer and BusyBox/ssl_client
+1.38.0-r9 or newer from Alpine 3.25. Moving from Alpine 3.24 clears the Docker
+Scout findings for CVE-2026-107891 (musl) and CVE-2026-140044 (BusyBox), which
+Scout evaluated against the newer branch's fixed versions. CI checks the
+installed versions. See the [OpenSSL advisory](https://openssl-library.org/news/secadv/20261124.txt)
 and [Alpine BusyBox advisory](https://security.alpinelinux.org/vuln/CVE-2026-140044).
 
-Docker Scout may report CVE-2026-107891 against musl 1.2.6-r3 by applying
-the edge branch's r6 threshold. Alpine's security tracker confirms that
-the 3.24 branch is fixed in 1.2.6-r3. CI checks this branch's minimum
-version. See the [Alpine advisory](https://security.alpinelinux.org/vuln/CVE-2026-107891).
-Likewise, Scout may apply edge's BusyBox 1.38.0-r9 threshold to
-CVE-2026-140044; Alpine 3.24 is fixed in 1.37.0-r32. Check the installed
-package against the branch-specific advisory before treating a residual
-scanner alert as an unpatched package.
+The MySQL image applies every pending Oracle Linux 9 errata from
+`ol9_baseos_latest` (for example zstd, glib2 and the GCC runtime) while
+leaving the MySQL packages from the base image unchanged.
+
+Container builds in CI and releases fail when Grype finds a high or critical
+vulnerability that already has a fix. A weekly workflow rebuilds the latest
+release's images without layer cache and pushes them to the same tags. It uses
+the current default-branch SQLite base digest while keeping application code at
+the release tag. Pull again to update a deployment.
+
+Release images are signed with Sigstore keyless signing from the GitHub
+workflow identity and carry SBOM and provenance attestations. Verify a tag
+before deployment:
+
+```bash
+cosign verify sungp2708/dbvault:mysql \
+  --certificate-identity-regexp '^https://github.com/sungphan/DBVault/\.github/workflows/images\.yml@' \
+  --certificate-oidc-issuer https://token.actions.githubusercontent.com
+```
+
 Scan each final image digest because advisory data changes over time.
 PostgreSQL 17/18 images and the MongoDB 100.20.1 rebuild start with `v0.10.0`.
 See the changelog for the client updates shipped in `v0.9.2`.

@@ -10,6 +10,7 @@ import (
 	"os"
 	"sort"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/sungphan/DBVault/internal/compression"
@@ -511,30 +512,57 @@ func (s *Service) List(ctx context.Context, prefix string) ([]metadata.Manifest,
 }
 
 func (s *Service) list(ctx context.Context, prefix string, includeMissing bool) ([]metadata.Manifest, error) {
+	const maxParallelManifestReads = 8
 	objects, err := s.Store.List(ctx, prefix)
 	if err != nil {
 		return nil, err
 	}
-	result := []metadata.Manifest{}
+	type catalogEntry struct {
+		key      string
+		manifest metadata.Manifest
+		err      error
+	}
+	entries := make([]catalogEntry, 0, len(objects))
 	for _, o := range objects {
 		if !strings.HasSuffix(o.Key, ".meta.json") {
 			continue
 		}
-		key := strings.TrimSuffix(o.Key, ".meta.json")
-		m, err := s.ReadManifest(ctx, key)
-		if err != nil {
-			return nil, err
+		entries = append(entries, catalogEntry{key: strings.TrimSuffix(o.Key, ".meta.json")})
+	}
+	var artifactEntries map[string]bool
+	if !includeMissing {
+		artifactEntries = make(map[string]bool, len(entries))
+		for _, entry := range entries {
+			artifactEntries[entry.key] = false
 		}
-		if includeMissing {
-			result = append(result, m)
-			continue
+		for _, o := range objects {
+			if _, ok := artifactEntries[o.Key]; ok {
+				artifactEntries[o.Key] = true
+			}
 		}
-		exists, err := s.Store.Exists(ctx, key)
-		if err != nil {
-			return nil, err
+	}
+	result := make([]metadata.Manifest, 0, len(entries))
+	for start := 0; start < len(entries); start += maxParallelManifestReads {
+		end := min(start+maxParallelManifestReads, len(entries))
+		var wg sync.WaitGroup
+		for i := start; i < end; i++ {
+			wg.Add(1)
+			go func(i int) {
+				defer wg.Done()
+				entries[i].manifest, entries[i].err = s.ReadManifest(ctx, entries[i].key)
+			}(i)
 		}
-		if exists {
-			result = append(result, m)
+		wg.Wait()
+		for i := start; i < end; i++ {
+			entry := &entries[i]
+			if entry.err != nil {
+				return nil, entry.err
+			}
+			if includeMissing {
+				result = append(result, entry.manifest)
+			} else if artifactEntries[entry.key] {
+				result = append(result, entry.manifest)
+			}
 		}
 	}
 	sort.Slice(result, func(i, j int) bool {

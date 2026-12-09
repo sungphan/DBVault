@@ -2,13 +2,48 @@ package azure
 
 import (
 	"context"
-	"github.com/Azure/azure-sdk-for-go/sdk/storage/azblob"
+	"errors"
 	"io"
 	"net/http"
 	"net/http/httptest"
 	"strings"
 	"testing"
+
+	"github.com/Azure/azure-sdk-for-go/sdk/storage/azblob"
+	"github.com/Azure/azure-sdk-for-go/sdk/storage/azblob/blockblob"
 )
+
+func TestUploadBlockSizeAndLimit(t *testing.T) {
+	tests := []struct {
+		name string
+		size int64
+		want int64
+	}{
+		{"unknown", -1, maxBlockSize},
+		{"small", 1, minBlockSize},
+		{"over minimum capacity", minBlockSize*int64(blockblob.MaxBlocks) + 1, minBlockSize + 1},
+		{"maximum", maxUploadSize, maxBlockSize},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got, err := uploadBlockSize(tt.size)
+			if err != nil || got != tt.want {
+				t.Fatalf("uploadBlockSize(%d) = %d, %v; want %d", tt.size, got, err, tt.want)
+			}
+		})
+	}
+	if _, err := uploadBlockSize(maxUploadSize + 1); !errors.Is(err, errUploadTooLarge) {
+		t.Fatalf("oversized upload error = %v", err)
+	}
+}
+
+func TestUploadLimitReaderRejectsOverflow(t *testing.T) {
+	r := &uploadLimitReader{r: strings.NewReader("abcd"), remaining: 3}
+	data, err := io.ReadAll(r)
+	if string(data) != "abc" || !errors.Is(err, errUploadTooLarge) {
+		t.Fatalf("data=%q err=%v", data, err)
+	}
+}
 
 func TestConditionalUploadAndSizeFailure(t *testing.T) {
 	attempts := 0
@@ -38,5 +73,8 @@ func TestConditionalUploadAndSizeFailure(t *testing.T) {
 	}
 	if attempts != 1 {
 		t.Fatal("size failure reached commit")
+	}
+	if e = p.Put(context.Background(), "too-large.dump", strings.NewReader("payload"), maxUploadSize+1); !errors.Is(e, errUploadTooLarge) {
+		t.Fatal("oversized object was not rejected", e)
 	}
 }

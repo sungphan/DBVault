@@ -1,0 +1,50 @@
+name: Refresh images
+# Rebuilds the latest release's images every week without layer cache, so the
+# published tags pick up Alpine and Oracle Linux security updates between releases.
+on:
+  schedule:
+    - cron: '17 3 * * 1'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: refresh-images
+  cancel-in-progress: false
+jobs:
+  latest:
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.latest.outputs.tag }}
+      sqlite_base: ${{ steps.sqlite.outputs.image }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+      - name: Resolve the latest stable release
+        id: latest
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          tag="$(gh api "repos/$GH_REPO/releases/latest" --jq .tag_name)"
+          [[ "$tag" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+      - name: Read the current pinned SQLite base image
+        id: sqlite
+        shell: bash
+        run: |
+          image="$(awk '$1 == "FROM" && $3 == "AS" && $4 == "sqlite-base" {print $2}' Dockerfile)"
+          [[ "$image" =~ ^gcr\.io/distroless/static:nonroot@sha256:[0-9a-f]{64}$ ]]
+          echo "image=$image" >> "$GITHUB_OUTPUT"
+  images:
+    needs: latest
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+    uses: ./.github/workflows/images.yml
+    with:
+      ref: ${{ needs.latest.outputs.tag }}
+      refresh: true
+      sqlite_base: ${{ needs.latest.outputs.sqlite_base }}
+    secrets: inherit

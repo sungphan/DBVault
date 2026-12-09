@@ -32,7 +32,8 @@ func removeTemp(f *os.File) {
 // A crashed owner leaves the lock for operator inspection; never steal a live lock.
 func (s *Service) chainLock(ctx context.Context) (func(*error), error) {
 	const key = "dbvault_chain.lock"
-	if err := s.Store.Put(ctx, key, bytes.NewReader([]byte("DBVault chain operation in progress\n")), -1); err != nil {
+	payload := []byte("DBVault chain operation in progress\n")
+	if err := s.Store.Put(ctx, key, bytes.NewReader(payload), int64(len(payload))); err != nil {
 		return nil, fmt.Errorf("backup chain locked or storage unavailable (inspect dbvault_chain.lock after a crashed operation): %w", err)
 	}
 	return func(operationErr *error) {

@@ -111,6 +111,14 @@ jobs:
             POSTGRES_MAJOR=${{ matrix.image.postgres_major || '16' }}
           cache-from: type=gha,scope=smoke-${{ matrix.runner }}-${{ matrix.image.target }}${{ matrix.image.postgres_major }}
           cache-to: type=gha,mode=max,scope=smoke-${{ matrix.runner }}-${{ matrix.image.target }}${{ matrix.image.postgres_major }}
+      - name: Block fixable high and critical vulnerabilities
+        uses: anchore/scan-action@11983a512817154c80a9db660c1a184be7513ed6 # v7.4.3
+        with:
+          image: dbvault:smoke
+          fail-build: true
+          severity-cutoff: high
+          only-fixed: true
+          output-format: table
       - name: CLI and bundled native tools run as a non-root user
         shell: bash
         env:
@@ -138,12 +146,12 @@ jobs:
               if [ "$1" = mongodb ] || [ "$1" = postgres ]; then
                 test "$(id -u)" = 999
                 test "$(id -g)" = 999
-                test "$(apk version -t "$(apk info -v | grep "^musl-" | sed s/musl-//)" 1.2.6-r3)" != "<"
+                test "$(apk version -t "$(apk info -v | grep "^musl-" | sed s/musl-//)" 1.2.6-r7)" != "<"
                 test "$(apk version -t "$(apk info -v | grep "^krb5-libs-" | sed s/krb5-libs-//)" 1.22.3-r0)" != "<"
                 for package in libssl3 libcrypto3 busybox ssl_client; do
                   case "$package" in
                     libssl3|libcrypto3) minimum=3.5.10-r0 ;;
-                    *) minimum=1.37.0-r32 ;;
+                    *) minimum=1.38.0-r9 ;;
                   esac
                   installed=$(apk info -v | grep "^${package}-[0-9]" | sed "s/^${package}-//")
                   test -n "$installed"

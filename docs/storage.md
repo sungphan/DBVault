@@ -5,8 +5,9 @@ This document describes the storage backend providers supported by DBVault, thei
 Local, S3, GCS and Azure providers are implemented with official SDKs. Local storage uses
 flat keys confined by `os.Root`, requires a private operator-controlled root and
 a filesystem supporting hard links, and refuses to replace existing objects.
-Only completed manifests register backups for listing/cleanup. Existing directory
-permissions are unchanged; Windows requires operator-managed ACLs.
+DBVault enforces mode `0700` on local roots at startup on POSIX systems; Windows
+requires operator-managed ACLs. Only completed manifests register backups for
+listing/cleanup.
 
 ---
 
@@ -37,7 +38,7 @@ storage:
 ```
 
 ### Operational Mechanics
-1. **Directory Initialization:** If the target directory does not exist, DBVault creates it with the permission mode configured (default: `0700`, accessible only by the running user).
+1. **Directory Initialization:** DBVault creates the target directory if needed and enforces mode `0700` at startup on POSIX systems (accessible only by the running user).
 2. **Atomic Writes:** Data is written to a private random temporary file. Once streaming succeeds, the file is synced/closed and published with a no-overwrite hard link. The temporary name is removed and the directory synced on POSIX.
 3. **Failure Cleanup:** If the backup stream terminates unexpectedly or is canceled, the temporary file is unlinked automatically.
 
@@ -102,9 +103,12 @@ storage:
 ### Status: Implemented
 
 The Azure provider streams block blobs through the official Go SDK using one
-worker and 8 MiB blocks. Omit `account_key_env` to use DefaultAzureCredential
-(including managed identities). Final commit refuses to replace an existing
-object. Uncommitted blocks after failure follow Azure's service expiration.
+worker. It uses 8 MiB blocks for known sizes where possible and up to 128 MiB
+blocks for large or unknown-size streams. With Azure's 50,000-block limit, an
+upload is capped at roughly 6.1 TiB. Omit `account_key_env` to use
+DefaultAzureCredential (including managed identities). Final commit refuses to
+replace an existing object. Uncommitted blocks after failure follow Azure's
+service expiration.
 
 ### Configuration Specification
 ```yaml

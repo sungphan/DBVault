@@ -6,7 +6,8 @@ import (
 	"errors"
 	"fmt"
 	"github.com/aws/aws-sdk-go-v2/aws"
-	"github.com/aws/aws-sdk-go-v2/feature/s3/manager"
+	"github.com/aws/aws-sdk-go-v2/feature/s3/transfermanager"
+	tmtypes "github.com/aws/aws-sdk-go-v2/feature/s3/transfermanager/types"
 	sdk "github.com/aws/aws-sdk-go-v2/service/s3"
 	"github.com/aws/aws-sdk-go-v2/service/s3/types"
 	"github.com/aws/smithy-go"
@@ -81,30 +82,34 @@ func (p *Provider) Put(ctx context.Context, key string, r io.Reader, size int64)
 		_, err = p.Client.PutObject(ctx, input)
 		return err
 	}
-	input.Body = storage.SizedReader(r, size)
-	uploader := manager.NewUploader(p.Client, func(u *manager.Uploader) {
-		u.PartSize = 128 << 20
-		if p.PartSize > 0 {
-			u.PartSize = p.PartSize
-		}
-		u.Concurrency = 1
-		// We abort with an independent deadline: the manager otherwise attempts
-		// cleanup with the already-cancelled upload context and ignores failure.
-		u.LeavePartsOnError = true
-	})
-	_, err = uploader.Upload(ctx, input)
-	if err != nil {
-		var failed manager.MultiUploadFailure
-		if errors.As(err, &failed) {
-			cleanup, cancel := context.WithTimeout(context.WithoutCancel(ctx), 10*time.Second)
-			defer cancel()
-			_, abortErr := p.Client.AbortMultipartUpload(cleanup, &sdk.AbortMultipartUploadInput{Bucket: input.Bucket, Key: input.Key, UploadId: aws.String(failed.UploadID())})
-			var api smithy.APIError
-			if abortErr != nil && !(errors.As(abortErr, &api) && api.ErrorCode() == "NoSuchUpload") {
-				err = errors.Join(err, fmt.Errorf("abort incomplete multipart upload: %w", abortErr))
-			}
-		}
+	partSize := int64(128 << 20)
+	if p.PartSize > 0 {
+		partSize = p.PartSize
 	}
+	uploader := transfermanager.New(p.Client, func(o *transfermanager.Options) {
+		o.PartSizeBytes = partSize
+		// Stream anything at or above one part as multipart, as before.
+		o.MultipartUploadThreshold = partSize
+		o.Concurrency = 1
+		// Follow the S3 client's checksum policy so S3-compatible endpoints
+		// configured for "when required" keep receiving no default checksum.
+		o.RequestChecksumCalculation = p.Client.Options().RequestChecksumCalculation
+		// Abort incomplete multipart uploads with an independent deadline: the
+		// upload context may already be cancelled when cleanup runs.
+		o.FailTimeout = 10 * time.Second
+	})
+	_, err = uploader.UploadObject(ctx, &transfermanager.UploadObjectInput{
+		Bucket:                    input.Bucket,
+		Key:                       input.Key,
+		Body:                      storage.SizedReader(r, size),
+		ContentLength:             input.ContentLength,
+		IfNoneMatch:               input.IfNoneMatch,
+		ServerSideEncryption:      tmtypes.ServerSideEncryption(input.ServerSideEncryption),
+		SSEKMSKeyID:               input.SSEKMSKeyId,
+		ObjectLockMode:            tmtypes.ObjectLockMode(input.ObjectLockMode),
+		ObjectLockRetainUntilDate: input.ObjectLockRetainUntilDate,
+		ChecksumAlgorithm:         tmtypes.ChecksumAlgorithm(input.ChecksumAlgorithm),
+	})
 	return err
 }
 func (p *Provider) Get(ctx context.Context, key string) (io.ReadCloser, error) {

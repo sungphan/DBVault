@@ -30,3 +30,6 @@ updates:
         update-types: [version-update:semver-major]
       - dependency-name: mongo
         update-types: [version-update:semver-major]
+      # The golang images follow the toolchain in go.mod; move both together.
+      - dependency-name: golang
+        update-types: [version-update:semver-minor]

@@ -2,7 +2,7 @@
 # Each must match the server major it backs up, so releases publish one image per major.
 ARG POSTGRES_MAJOR=16
 
-FROM --platform=$BUILDPLATFORM golang:1.26-bookworm AS build
+FROM --platform=$BUILDPLATFORM golang:1.26.12-bookworm@sha256:3b99e9aac875be108f84977411858dff8155b1ee26f154a4c025139f7b3353ff AS build
 WORKDIR /src
 COPY go.mod go.sum ./
 RUN go mod download
@@ -15,7 +15,7 @@ ARG TARGETOS
 ARG TARGETARCH
 RUN CGO_ENABLED=0 GOOS=${TARGETOS:-linux} GOARCH=${TARGETARCH:-amd64} go build -p 2 -trimpath -ldflags "-s -w -X main.version=${VERSION} -X main.commit=${COMMIT} -X main.buildDate=${BUILD_DATE}" -o /dbvault ./cmd/dbvault
 
-FROM mysql:8.4 AS mysql-native-tools
+FROM mysql:8.4@sha256:32e5836cf9530d670b55a27114f647c7d6bca27efacb87b47f83b41e7362c378 AS mysql-native-tools
 # Preserve the minimal image's clients while adding its matching signed binlog tool.
 RUN microdnf --disablerepo='*' --enablerepo=ol9_baseos_latest install -y cpio \
     && microdnf clean all \
@@ -31,13 +31,14 @@ RUN microdnf --disablerepo='*' --enablerepo=ol9_baseos_latest install -y cpio \
     && rm -rf /tmp/dbvault-client \
     && mysqlbinlog --version
 
-FROM mysql:8.4 AS mysql
-# DBVault runs as mysql directly and uses the classic clients.
+FROM mysql:8.4@sha256:32e5836cf9530d670b55a27114f647c7d6bca27efacb87b47f83b41e7362c378 AS mysql
+# DBVault runs as mysql directly and uses the classic clients. Apply every
+# pending Oracle Linux errata (glibc, zstd, glib2, gcc runtime, ...); the MySQL
+# repositories stay disabled so the server and client packages do not move.
 RUN microdnf --disablerepo='*' --enablerepo=ol9_baseos_latest upgrade -y \
-        glibc glibc-common glibc-minimal-langpack \
     && microdnf clean all \
     && rpm -e mysql-shell \
-    && rm -rf /usr/lib/mysqlsh \
+    && rm -rf /usr/lib/mysqlsh /usr/libexec/mysqlsh /usr/share/mysqlsh /root/.mysqlsh \
     && rm -f /usr/local/bin/gosu
 COPY --from=mysql-native-tools /usr/bin/mysqlbinlog /usr/bin/mysqlbinlog
 COPY --from=build /dbvault /usr/local/bin/dbvault
@@ -45,7 +46,7 @@ USER mysql
 WORKDIR /var/lib/mysql
 ENTRYPOINT ["dbvault"]
 
-FROM golang:1.26-alpine3.24 AS mongodb-tools
+FROM golang:1.26.12-alpine3.25@sha256:e48d0fb2a2d1aa6959b08cc4424ac6ec0f166af3812b6beec13b56dfc401c674 AS mongodb-tools
 RUN apk add --no-cache build-base krb5-dev curl
 WORKDIR /tools
 # 100.20.1 security release; its archive format matches existing 100.20.0 backups.
@@ -57,18 +58,18 @@ RUN curl --fail --location --retry 3 \
     && rm source.tar.gz
 ENV GOFLAGS=-mod=mod
 RUN set -eu; \
-    go get golang.org/x/net@v0.63.0 golang.org/x/crypto@v0.59.0 \
+    go get golang.org/x/net@v0.64.0 golang.org/x/crypto@v0.60.0 \
     && for tool in mongodump mongorestore; do \
         CGO_ENABLED=1 go build -p 2 -trimpath -buildmode=pie -tags=gssapi,failpoints \
             -ldflags "-s -w -X main.VersionStr=100.20.1 -X main.GitCommit=99fd6bc7140e31e0287a9b4ef7e03194d834c7f0-dbvault" \
             -o /out/$tool ./$tool/main/$tool.go; \
        done
 
-FROM alpine:3.24 AS mongodb
+FROM alpine:3.25@sha256:69447917796609cfd4bc55d0e4989e311549510ca3c5ee4eb768e25dce5f78bc AS mongodb
 RUN apk upgrade --no-cache \
     && apk add --no-cache ca-certificates krb5-libs tzdata \
-        'libssl3>=3.5.10-r0' 'libcrypto3>=3.5.10-r0' \
-        'busybox>=1.37.0-r32' 'ssl_client>=1.37.0-r32' \
+        'libssl3>=3.5.10-r0' 'libcrypto3>=3.5.10-r0' 'musl>=1.2.6-r7' \
+        'busybox>=1.38.0-r9' 'ssl_client>=1.38.0-r9' \
     && delgroup ping \
     && addgroup -g 999 -S mongodb \
     && adduser -u 999 -S -D -H -G mongodb -h /data/db mongodb \
@@ -82,22 +83,29 @@ USER mongodb
 WORKDIR /data/db
 ENTRYPOINT ["dbvault"]
 
-FROM gcr.io/distroless/static:nonroot AS sqlite
+# Keep the image reference literal for Dependabot; scheduled refreshes override this stage.
+FROM gcr.io/distroless/static:nonroot@sha256:8ce6dd87e9823c5b48dcfb2c8604714ccb351ce59607327bcc4957448da279b5 AS sqlite-base
+FROM sqlite-base AS sqlite
 COPY --from=build /dbvault /usr/local/bin/dbvault
 WORKDIR /tmp
 ENTRYPOINT ["/usr/local/bin/dbvault"]
 
 # Client major must match the backup server major under DBVault's policy.
 # pg_restore 17+ emits SET transaction_timeout, which PostgreSQL 16 rejects.
-FROM postgres:${POSTGRES_MAJOR}-alpine3.24 AS postgres-tools
+# One pinned stage per major keeps every digest visible to Dependabot; BuildKit
+# builds only the stage that POSTGRES_MAJOR selects.
+FROM postgres:16-alpine3.25@sha256:8b1bbf3ac5d470303d7527c747efb286ceda32b3eded14a0af0f5be860c1f8c6 AS postgres-tools-16
+FROM postgres:17-alpine3.25@sha256:6317944d81b1119052f9ebacec92ed738d545f44a543ab7898d083f9591db5e5 AS postgres-tools-17
+FROM postgres:18-alpine3.25@sha256:28d7b78a525431923d3d0131e6c35b0daea76c6f05d764fecfadc72f6203e607 AS postgres-tools-18
+FROM postgres-tools-${POSTGRES_MAJOR} AS postgres-tools
 
-FROM alpine:3.24 AS postgres
+FROM alpine:3.25@sha256:69447917796609cfd4bc55d0e4989e311549510ca3c5ee4eb768e25dce5f78bc AS postgres
 ARG POSTGRES_MAJOR
 LABEL io.dbvault.postgres-major=${POSTGRES_MAJOR}
 RUN apk upgrade --no-cache \
     && apk add --no-cache ca-certificates krb5-libs libldap libedit \
-        'libssl3>=3.5.10-r0' 'libcrypto3>=3.5.10-r0' \
-        'busybox>=1.37.0-r32' 'ssl_client>=1.37.0-r32' \
+        'libssl3>=3.5.10-r0' 'libcrypto3>=3.5.10-r0' 'musl>=1.2.6-r7' \
+        'busybox>=1.38.0-r9' 'ssl_client>=1.38.0-r9' \
         lz4-libs zstd-libs zlib tzdata \
     && delgroup ping \
     && addgroup -g 999 -S postgres \

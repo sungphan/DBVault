@@ -32,6 +32,11 @@ func New(path string) (*Provider, error) {
 	if err = os.MkdirAll(abs, 0700); err != nil {
 		return nil, err
 	}
+	if runtime.GOOS != "windows" {
+		if err = os.Chmod(abs, 0700); err != nil {
+			return nil, err
+		}
+	}
 	r, err := os.OpenRoot(abs)
 	if err != nil {
 		return nil, err
@@ -176,7 +181,19 @@ func (p *Provider) Delete(ctx context.Context, key string) error {
 	if errors.Is(err, os.ErrNotExist) {
 		return nil
 	}
-	return err
+	if err != nil {
+		return err
+	}
+	if runtime.GOOS != "windows" {
+		dir, err := p.root.Open(".")
+		if err != nil {
+			return err
+		}
+		err = dir.Sync()
+		dir.Close()
+		return err
+	}
+	return nil
 }
 func (p *Provider) List(ctx context.Context, prefix string) ([]storage.ObjectMetadata, error) {
 	f, err := p.root.Open(".")
