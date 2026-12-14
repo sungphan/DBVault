@@ -61,7 +61,10 @@ actual restoration. Only trusted backups should be restored: a sidecar checksum
 detects corruption but does not authenticate an attacker-controlled manifest.
 
 `--clean` adds `--clean --if-exists`. `--table` and `--schema` select archive
-entries; dependencies may need to be present in the target. Owner/ACL settings
+entries. During restore, `pg_restore --strict-names` requires each selector to
+match an archive entry. Use `--schema public --table items` for `public.items`.
+A dry run does not check selector matches. Dependencies may need to be present
+in the target. Owner/ACL settings
 are intentionally not reapplied. See [ADR-0007](adr/0007-verified-local-foundation.md).
 
 The lifecycle sketches below originally described the plaintext SQL strategy;

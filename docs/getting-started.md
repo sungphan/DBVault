@@ -50,7 +50,7 @@ Download a prebuilt executable from [GitHub Releases](https://github.com/sungpha
 and place it on `PATH`. This requires no Go installation. Alternatively, with Go:
 
 ```bash
-go install github.com/sungphan/DBVault/cmd/dbvault@v0.10.1
+go install github.com/sungphan/DBVault/cmd/dbvault@v0.10.4
 ```
 
 Add Go's binary directory to your user `PATH`; see the

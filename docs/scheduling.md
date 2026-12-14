@@ -171,7 +171,7 @@ dbvault schedule --state /etc/dbvault/schedules.json
 ```
 
 The parser uses five fields; seconds and shorthand descriptors are unsupported.
-UTC is the default timezone. The daemon loads enabled definitions once at
+UTC is the default timezone. A timezone prefix such as `CRON_TZ=UTC` must be followed by a space and all five cron fields. The daemon loads enabled definitions once at
 startup; restart it after edits. Definitions store absolute config paths and
 reload configuration/environment credentials each run. Each backup has a
 two-hour timeout. SIGINT/SIGTERM cancels the active backup and waits for cleanup.

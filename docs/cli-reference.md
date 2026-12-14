@@ -150,8 +150,9 @@ follows normal storage conventions and creates a missing output directory.
 No database connection, native tools, password resolution, restore or Slack send
 is involved. Cloud read credentials are still required.
 
-`--verify` reuses `verify` and streams only the candidate's full stored bytes;
-this can cost substantial time/bandwidth. Increase the positive `--timeout` for
+For logical backups, `--verify` reads the latest matching archive and all its
+incremental ancestors. Cancellation or timeout during these checks leaves
+integrity `unknown`. Reading the entire chain can cost substantial time/bandwidth. Increase the positive `--timeout` for
 large archives. Standalone `verify`, `health --verify`, and configured
 post-backup verification append small immutable records associated with the
 exact backup ID/name/SHA-256/engine/database. JSON `integrity` is `unknown`,
@@ -487,8 +488,8 @@ dbvault restore [flags]
 | `--interactive` | | boolean | `false` | Select backup/destination with inline keyboard controls in a terminal. |
 | `--non-interactive` | | boolean | `false` | Never prompt; require explicit flags. |
 | `--dry-run` | | boolean | `false` | Verify archive, compatibility and connectivity without database writes. |
-| `--table` | | strings | Empty | Select PostgreSQL tables (repeatable/comma-separated). |
-| `--schema` | | strings | Empty | Select PostgreSQL schemas. |
+| `--table` | | strings | Empty | Select PostgreSQL tables by unqualified name (repeatable/comma-separated). Each must match during restore. |
+| `--schema` | | strings | Empty | Select PostgreSQL schemas. Each must match during restore. |
 
 Integrity checks are mandatory; there is no checksum bypass flag. Targets are
 flat storage keys or paths resolving directly within the configured local root.
@@ -562,6 +563,7 @@ dbvault list --config dbvault.yaml
 ## 5. `dbvault cleanup`
 
 Applies retention policies (`keep_days`, `keep_count` and the calendar rules `keep_daily`, `keep_weekly`, `keep_monthly`, `keep_yearly`) to delete stale backup archives and sidecar manifests.
+Cleanup checks archive integrity before deletion and leaves verification history unchanged.
 
 ### Synopsis
 ```bash

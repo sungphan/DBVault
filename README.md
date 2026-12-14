@@ -44,6 +44,7 @@ Both queries should print `hello DBVault`. For PostgreSQL and other engines, see
 
 DBVault `v0.10.4` fixes PostgreSQL restore selection, schedule validation and
 incremental health checks. It also updates MySQL image packages and Go dependencies.
+Download the [v0.10.4 release archive](https://github.com/sungphan/DBVault/releases/tag/v0.10.4) for your platform.
 
 DBVault `v0.10.3` updates container security packages, pins base images,
 scans and signs release images, and refreshes the latest release images weekly.
@@ -55,7 +56,7 @@ DBVault `v0.10.1` moves Go installation and GitHub Container Registry images
 to the `sungphan` namespace.
 
 DBVault `v0.10.0` adds PostgreSQL 17 and 18 images and MongoDB Database
-Tools 100.20.1. Download the [v0.10.0 release archive](https://github.com/sungphan/DBVault/releases/tag/v0.10.0) for your platform.
+Tools 100.20.1.
 See the [container build details](docs/installation.md#container-security-updates).
 
 Version `v0.9.0` added interactive backup selection. In a terminal,

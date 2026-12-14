@@ -16,7 +16,7 @@ Published releases include binary archives. The tag-triggered workflow builds
 Linux amd64/arm64, macOS amd64/arm64 and Windows amd64, injecting the real tag,
 commit and UTC build time into `dbvault version`. It publishes archives only when
 maintainers push a release tag. Native database tools are not included in those
-archives. The `v0.10.0` Docker targets provide PostgreSQL 16, 17, or 18
+archives. The `v0.10.4` Docker targets provide PostgreSQL 16, 17, or 18
 clients, MySQL 8.4 clients, MongoDB Database Tools 100.20.1, or embedded SQLite. Choose the target for your engine.
 The MySQL image ships `mysql`, `mysqldump` and `mysqlbinlog` for DBVault's
 workflows. As of `v0.9.1`, it omits MySQL Shell (`mysqlsh`). The MongoDB image
