@@ -4,33 +4,33 @@ ignore:
     package:
       name: openssl
       type: rpm
-      version: "1:3.5.9-1.0.1.el9_9"
+      version: "1:3.5.10-1.0.1.el9_9"
     reason: >-
-      Non-FIPS OpenSSL was fixed in ELSA-2026-1473; this exact 3.5.9 RPM is
+      Non-FIPS OpenSSL was fixed in ELSA-2026-1473; this exact 3.5.10 RPM is
       newer, while Grype reports the separate epoch-10 FIPS package.
   - vulnerability: ELSA-2026-50075
     package:
       name: openssl-libs
       type: rpm
-      version: "1:3.5.9-1.0.1.el9_9"
+      version: "1:3.5.10-1.0.1.el9_9"
     reason: >-
-      Non-FIPS OpenSSL was fixed in ELSA-2026-1473; this exact 3.5.9 RPM is
+      Non-FIPS OpenSSL was fixed in ELSA-2026-1473; this exact 3.5.10 RPM is
       newer, while Grype reports the separate epoch-10 FIPS package.
   - vulnerability: ELSA-2026-500448
     package:
       name: openssl
       type: rpm
-      version: "1:3.5.9-1.0.1.el9_9"
+      version: "1:3.5.10-1.0.1.el9_9"
     reason: >-
-      Non-FIPS OpenSSL was fixed in ELSA-2026-77396 at 3.5.8; this exact 3.5.9
+      Non-FIPS OpenSSL was fixed in ELSA-2026-77396 at 3.5.8; this exact 3.5.10
       RPM is newer, while Grype reports the separate epoch-10 FIPS package.
   - vulnerability: ELSA-2026-500448
     package:
       name: openssl-libs
       type: rpm
-      version: "1:3.5.9-1.0.1.el9_9"
+      version: "1:3.5.10-1.0.1.el9_9"
     reason: >-
-      Non-FIPS OpenSSL was fixed in ELSA-2026-77396 at 3.5.8; this exact 3.5.9
+      Non-FIPS OpenSSL was fixed in ELSA-2026-77396 at 3.5.8; this exact 3.5.10
       RPM is newer, while Grype reports the separate epoch-10 FIPS package.
   - vulnerability: ELSA-2026-50346
     package:

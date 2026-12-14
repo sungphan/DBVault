@@ -109,11 +109,14 @@ func validateBase(m, base metadata.Manifest) error {
 // VerifyChain checks stored integrity and dependency identities for the complete
 // recovery chain before cleanup relies on a backup as a retained recovery point.
 func (s *Service) VerifyChain(ctx context.Context, key string) error {
-	m, err := s.Verify(ctx, key)
+	m, _, err := s.verifyStored(ctx, key)
 	if err != nil {
 		return err
 	}
-	return s.dependencyChain(ctx, m, true)
+	return s.dependencyChain(ctx, m, func(name string) error {
+		_, _, err := s.verifyStored(ctx, name)
+		return err
+	})
 }
 
 func (s *Service) verifyCatalog(ctx context.Context, items []metadata.Manifest, expired map[string]bool) error {
@@ -140,7 +143,7 @@ func (s *Service) verifyCatalog(ctx context.Context, items []metadata.Manifest, 
 				continue
 			}
 		}
-		if _, err := s.Verify(ctx, m.Name); err != nil {
+		if _, _, err := s.verifyStored(ctx, m.Name); err != nil {
 			return err
 		}
 	}
@@ -149,7 +152,7 @@ func (s *Service) verifyCatalog(ctx context.Context, items []metadata.Manifest, 
 
 // dependencyChain validates metadata and artifact existence/size without
 // opening archives. Explicit verification additionally hashes every ancestor.
-func (s *Service) dependencyChain(ctx context.Context, m metadata.Manifest, verify bool) error {
+func (s *Service) dependencyChain(ctx context.Context, m metadata.Manifest, verify func(string) error) error {
 	for depth := 0; m.Delta != nil; depth++ {
 		if depth >= 32 {
 			return fmt.Errorf("incremental chain exceeds limit")
@@ -184,10 +187,8 @@ func (s *Service) dependencyChain(ctx context.Context, m metadata.Manifest, veri
 		if !found {
 			return fmt.Errorf("incremental base was not listed")
 		}
-		if verify {
-			quiet := *s
-			quiet.Observe = nil
-			if _, err = quiet.Verify(ctx, base.Name); err != nil {
+		if verify != nil {
+			if err = verify(base.Name); err != nil {
 				return err
 			}
 		}

@@ -73,6 +73,20 @@ func TestSafeCommands(t *testing.T) {
 		}
 	}
 }
+func TestRestoreStrictNames(t *testing.T) {
+	f := &fakeRunner{}
+	a := &Adapter{Runner: f}
+	for _, opts := range []database.RestoreOptions{{}, {Tables: []string{"items"}}, {Schemas: []string{"public"}}} {
+		if err := a.Restore(context.Background(), strings.NewReader("data"), opts); err != nil {
+			t.Fatal(err)
+		}
+		args := f.specs[len(f.specs)-1].Args
+		if slices.Contains(args, "--strict-names") != (len(opts.Tables)+len(opts.Schemas) > 0) {
+			t.Fatal(args)
+		}
+	}
+}
+
 func TestVersions(t *testing.T) {
 	a := &Adapter{Runner: &fakeRunner{server: "170001"}}
 	if _, err := a.Preflight(context.Background()); err == nil || !strings.Contains(err.Error(), "postgres17 DBVault image") {

@@ -146,6 +146,9 @@ func (a *Adapter) Restore(ctx context.Context, r io.Reader, o database.RestoreOp
 		return fault.Wrap(fault.Unsupported, "PostgreSQL restore", fmt.Errorf("collection filters are unsupported"))
 	}
 	args := []string{"--no-password", "--dbname=" + a.Config.Database, "--exit-on-error", "--single-transaction", "--no-owner", "--no-privileges"}
+	if len(o.Tables) > 0 || len(o.Schemas) > 0 {
+		args = append(args, "--strict-names")
+	}
 	if o.Clean {
 		args = append(args, "--clean", "--if-exists")
 	}

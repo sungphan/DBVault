@@ -218,15 +218,26 @@ func TestLogicalCatalogVerificationAndLockRelease(t *testing.T) {
 	if err != nil || len(items) != 2 {
 		t.Fatal(items, err)
 	}
+	if _, err := s.Verify(ctx, increment.Name); err != nil {
+		t.Fatal(err)
+	}
+	before, err := s.Store.List(ctx, "verification_")
+	if err != nil || len(before) != 1 {
+		t.Fatal(before, err)
+	}
 	if err := s.verifyCatalog(ctx, items, nil); err != nil {
 		t.Fatal(err)
 	}
 	evidence, err := s.Store.List(ctx, "verification_")
-	if err != nil || len(evidence) != len(items) {
+	if err != nil || len(evidence) != 1 || evidence[0].Key != before[0].Key {
 		t.Fatalf("verification records = %d, error = %v", len(evidence), err)
 	}
 	if err := s.verifyCatalog(ctx, []metadata.Manifest{increment}, nil); err == nil {
 		t.Fatal("missing base accepted")
+	}
+	s.Store = verificationStore{Provider: s.Store, shortArtifactRead: true}
+	if err := s.verifyCatalog(ctx, items, nil); err == nil {
+		t.Fatal("truncated archive accepted")
 	}
 }
 

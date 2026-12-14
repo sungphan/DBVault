@@ -1,6 +1,6 @@
 # Installation Guide
 
-Install DBVault `v0.10.3` with Go below or download the archive for your platform from GitHub Releases.
+Install DBVault `v0.10.4` with Go below or download the archive for your platform from GitHub Releases.
 
 Binary/container assets become available after the release workflow succeeds.
 For a monitoring host, follow [independent monitoring](independent-monitoring.md):
@@ -25,7 +25,7 @@ uses `mongodump` and `mongorestore` for backup and restore.
 ## Install with Go
 
 ```bash
-go install github.com/sungphan/DBVault/cmd/dbvault@v0.10.3
+go install github.com/sungphan/DBVault/cmd/dbvault@v0.10.4
 dbvault --help
 dbvault version
 dbvault update check

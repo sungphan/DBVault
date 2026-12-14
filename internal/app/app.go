@@ -103,18 +103,19 @@ func (s *Service) BackupWithResult(ctx context.Context, kind string, dry bool) (
 			return operation, err
 		}
 	}
-	var base metadata.Manifest
 	defer clear(encryptionKey)
 	var baseFile *os.File
 	var current *os.File
 	var deltaMetadata *metadata.Delta
-	if kind == "incremental" && !dry {
-		release, e := s.chainLock(ctx)
-		if e != nil {
-			return operation, e
+	if kind == "incremental" {
+		if !dry {
+			release, e := s.chainLock(ctx)
+			if e != nil {
+				return operation, e
+			}
+			defer release(&resultErr)
 		}
-		defer release(&resultErr)
-		base, e = s.latestBase(ctx)
+		base, e := s.latestBase(ctx)
 		if e != nil {
 			return operation, e
 		}
@@ -158,20 +159,6 @@ func (s *Service) BackupWithResult(ctx context.Context, kind string, dry bool) (
 			}
 			deltaMetadata = &metadata.Delta{BaseName: base.Name, BaseID: base.ID, BaseHash: base.Checksum.Hash, RawHash: h, Depth: depth}
 		}
-	}
-	if dry && kind == "incremental" {
-		base, e := s.latestBase(ctx)
-		if e != nil {
-			return operation, e
-		}
-		if base.Delta != nil && base.Delta.Depth >= 32 {
-			return operation, fmt.Errorf("incremental chain limit reached; create a full backup")
-		}
-		bf, e := s.materialize(ctx, base.Name, 0)
-		if e != nil {
-			return operation, e
-		}
-		removeTemp(bf)
 	}
 	if dry {
 		operation.BackupStatus = "not_created"

@@ -265,13 +265,18 @@ func (s *Service) HealthWithEvidenceCache(ctx context.Context, verify bool, cach
 		}
 	}
 	if verify {
-		if err := s.dependencyChain(ctx, *latest, true); err != nil {
-			h.Status = Critical
-			h.Integrity = "failed"
-			h.Reason = "Incremental dependency verification failed"
-			return finish(err)
+		quiet := *s
+		quiet.Observe = nil
+		err := s.dependencyChain(ctx, *latest, func(name string) error {
+			_, err := quiet.Verify(ctx, name)
+			return err
+		})
+		failure := "Incremental dependency verification failed"
+		if err == nil {
+			failure = "Active integrity verification did not pass"
+			_, err = s.Verify(ctx, latest.Name)
 		}
-		if _, err := s.Verify(ctx, latest.Name); err != nil {
+		if err != nil {
 			if errors.Is(err, context.Canceled) || errors.Is(err, context.DeadlineExceeded) {
 				h.Status = Unknown
 				h.Integrity = "unknown"
@@ -280,7 +285,7 @@ func (s *Service) HealthWithEvidenceCache(ctx context.Context, verify bool, cach
 			} else {
 				h.Status = Critical
 				h.Integrity = "failed"
-				h.Reason = "Active integrity verification did not pass"
+				h.Reason = failure
 			}
 			return finish(err)
 		}
@@ -292,7 +297,7 @@ func (s *Service) HealthWithEvidenceCache(ctx context.Context, verify bool, cach
 		}
 	}
 	if !verify {
-		if err := s.dependencyChain(ctx, *latest, false); err != nil {
+		if err := s.dependencyChain(ctx, *latest, nil); err != nil {
 			h.Status = Critical
 			h.Reason = "Incremental dependency is missing or invalid"
 			return finish(err)

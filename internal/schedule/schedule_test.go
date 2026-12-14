@@ -26,9 +26,11 @@ func TestStateLifecycleAndValidation(t *testing.T) {
 	if e != nil || len(s.Jobs) != 1 || s.Jobs[0].Enabled {
 		t.Fatal(s, e)
 	}
-	j.Cron = "* * * * * *"
-	if Validate(j) == nil {
-		t.Fatal("seconds accepted")
+	for _, expr := range []string{"* * * * * *", "TZ=UTC", "CRON_TZ=UTC"} {
+		j.Cron = expr
+		if Validate(j) == nil {
+			t.Fatalf("accepted %q", expr)
+		}
 	}
 	j.Cron = "0 2 * * *"
 	j.ID = "../escape"

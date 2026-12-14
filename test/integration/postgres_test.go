@@ -237,6 +237,9 @@ func TestPostgresBackupDestroyRestore(t *testing.T) {
 			if got := query("SELECT md5(string_agg(id || ':' || name, ',' ORDER BY id)) FROM items"); got != before {
 				t.Fatalf("dataset differs after restore: %s != %s", got, before)
 			}
+			if err = s.Restore(ctx, m.Name, true, false, database.RestoreOptions{Tables: []string{"missing_items"}}); err == nil {
+				t.Fatal("restore accepted a missing table")
+			}
 			query("UPDATE items SET name='mutated'")
 			if err = s.Restore(ctx, m.Name, true, false, database.RestoreOptions{Clean: true, Tables: []string{"items"}}); err != nil {
 				t.Fatal(err)

@@ -10,6 +10,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"strings"
 	"sync"
 	"time"
 	_ "time/tzdata"
@@ -58,6 +59,10 @@ func Validate(j Job) error {
 	}
 	if !identifier.MatchString(j.ID) {
 		return fmt.Errorf("schedule ID must contain 1-64 letters, digits, underscores or hyphens")
+	}
+	// robfig/cron slices at the first space when parsing a timezone.
+	if (strings.HasPrefix(j.Cron, "TZ=") || strings.HasPrefix(j.Cron, "CRON_TZ=")) && !strings.Contains(j.Cron, " ") {
+		return fmt.Errorf("timezone must be followed by a five-field cron expression")
 	}
 	if _, err := parser.Parse(j.Cron); err != nil {
 		return fmt.Errorf("invalid five-field cron expression: %w", err)

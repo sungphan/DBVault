@@ -42,6 +42,9 @@ Both queries should print `hello DBVault`. For PostgreSQL and other engines, see
 
 ## Current Project Status
 
+DBVault `v0.10.4` fixes PostgreSQL restore selection, schedule validation and
+incremental health checks. It also updates MySQL image packages and Go dependencies.
+
 DBVault `v0.10.3` updates container security packages, pins base images,
 scans and signs release images, and refreshes the latest release images weekly.
 
@@ -211,7 +214,7 @@ server major; Oracle MySQL clients must match its 8.x release series.
 Install the CLI from the tagged release:
 
 ```bash
-go install github.com/sungphan/DBVault/cmd/dbvault@v0.10.3
+go install github.com/sungphan/DBVault/cmd/dbvault@v0.10.4
 ```
 
 **Add Go's binary directory to `PATH` after installation.** `go install` places

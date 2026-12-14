@@ -9,6 +9,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [v0.10.4] - 2026-12-14
+
+### Changed
+- Logical cleanup still checks archive integrity before deletion and no longer
+  appends verification records. Existing records remain available.
+
+### Security
+- Require OpenSSL 3.5.10-1.0.1.el9_9 (ELSA-2026-111466) and RPM
+  4.16.1.3-45.el9_9 (ELSA-2026-111400) or newer in the MySQL image.
+  CI checks both minimum versions.
+- Update golang.org/x/net to 0.64.0 for CVE-2026-97044 and CVE-2026-97047.
+
+### Fixed
+- Fail selective PostgreSQL restores when a requested table or schema is missing.
+- Reject incomplete timezone-prefixed schedules without crashing.
+- Report cancelled incremental health checks as unknown when verification
+  stops while reading a base backup.
+- Use the same base checks for incremental dry runs and backups.
+- Match the Grype exclusions for Oracle Linux FIPS-only advisories to the
+  OpenSSL 3.5.10 packages, so the image scan does not block the patched image.
+
 ## [v0.10.3] - 2026-12-09
 
 ### Security

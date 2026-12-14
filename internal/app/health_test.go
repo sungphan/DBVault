@@ -143,6 +143,24 @@ func (p *healthStore) List(ctx context.Context, prefix string) ([]storage.Object
 	return p.Provider.List(ctx, prefix)
 }
 
+func TestHealthCancelledDuringBaseVerification(t *testing.T) {
+	s, _, _ := setup(t, "none")
+	s.Config.Database.Type = "postgres"
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	for i, kind := range []string{"full", "incremental"} {
+		s.Now = func() time.Time { return healthNow.Add(time.Duration(i) * time.Hour) }
+		if _, err := s.Backup(ctx, kind, false); err != nil {
+			t.Fatal(err)
+		}
+	}
+	s.Store = &healthStore{Provider: s.Store, onArtifactRead: cancel}
+	report, err := s.Health(ctx, true)
+	if !errors.Is(err, context.Canceled) || report.Status != Unknown || report.Databases[0].Integrity != "unknown" || !strings.Contains(report.Databases[0].Reason, "cancelled") {
+		t.Fatal(report, err)
+	}
+}
+
 func TestHealthFreshnessAfterSlowVerification(t *testing.T) {
 	s, _, _ := setup(t, "none")
 	s.Config.Database.Type = "postgres"
@@ -363,6 +381,7 @@ func TestCleanupDoesNotRescanForEachCandidate(t *testing.T) {
 	}
 	store := &catalogReadCounter{Provider: s.Store, gets: make(map[string]int)}
 	s.Store = store
+	s.Store = verificationStore{Provider: s.Store, failEvidenceWrite: true}
 	deleted, err := s.Cleanup(ctx, s.now(), false)
 	if err != nil || len(deleted) != 4 || store.lists != 2 {
 		t.Fatalf("deleted=%d listings=%d err=%v", len(deleted), store.lists, err)
@@ -413,6 +432,7 @@ func TestCleanupClearsVerifiedRetainedDeletionMarker(t *testing.T) {
 	if err := s.Store.Put(ctx, marker, strings.NewReader(m.Name), int64(len(m.Name))); err != nil {
 		t.Fatal(err)
 	}
+	s.Store = verificationStore{Provider: s.Store, failEvidenceWrite: true}
 	deleted, err := s.Cleanup(ctx, s.now(), false)
 	if err != nil || len(deleted) != 0 {
 		t.Fatalf("cleanup deleted=%d error=%v", len(deleted), err)

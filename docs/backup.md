@@ -18,7 +18,9 @@ archives. `health --verify` actively verifies the latest matching artifact and i
 stored-artifact verification records, so health/status can distinguish verified,
 failed and unknown evidence for the exact latest backup. `recovery drill` provides separate evidence for all four engines through actual
 isolated restore and structural validation; health associates records with the
-exact selected backup ID/name/hash. Healthy backup does not mean a recovery drill
+exact selected backup ID/name/hash. Logical cleanup checks stored checksums before
+deletion without adding or removing verification records. Run `verify` to record a
+fresh integrity result. Healthy backup does not mean a recovery drill
 has passed. See [health](cli-reference.md#dbvault-health) and
 [recovery drill](cli-reference.md#dbvault-recovery-drill).
 
