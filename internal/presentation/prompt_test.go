@@ -5,7 +5,10 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"io"
+	"os"
 	"strings"
+	"sync"
 	"testing"
 
 	"github.com/sungphan/DBVault/internal/security"
@@ -46,5 +49,31 @@ func TestPromptColorsMessagesAndCancellation(t *testing.T) {
 				t.Fatal(err)
 			}
 		})
+	}
+}
+
+// Bubble Tea draws nothing unless the output is a full terminal file, and the
+// CLI always hands prompts a LockedWriter.
+func TestPromptOutputExposesTerminalFile(t *testing.T) {
+	wrapped := &LockedWriter{Writer: &LockedWriter{Writer: os.Stderr, Mutex: new(sync.Mutex)}, Mutex: new(sync.Mutex)}
+	f, ok := promptOutput(wrapped).(interface {
+		io.ReadWriteCloser
+		Fd() uintptr
+	})
+	if !ok || f.Fd() != os.Stderr.Fd() {
+		t.Fatal("prompt output hides the terminal from Bubble Tea")
+	}
+}
+
+func TestCancellationReport(t *testing.T) {
+	r := New(&bytes.Buffer{}, &bytes.Buffer{}, Options{})
+	var bare, wrapped bytes.Buffer
+	r.ErrorTo(&bare, "restore", "USAGE", "HELP", security.New("secret-value").Error(context.Canceled))
+	r.ErrorTo(&wrapped, "restore", "USAGE", "HELP", fmt.Errorf("restore stage: %w", context.Canceled))
+	if got := bare.String(); strings.Count(got, "\n") != 1 || !strings.Contains(got, "Operation canceled") {
+		t.Fatalf("menu cancellation: %q", got)
+	}
+	if !strings.Contains(wrapped.String(), "restore stage") {
+		t.Fatalf("interrupted stage lost: %q", wrapped.String())
 	}
 }

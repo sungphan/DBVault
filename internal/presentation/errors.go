@@ -43,6 +43,12 @@ func (r *Renderer) ErrorTo(w io.Writer, operation, usage, help string, err error
 		fmt.Fprintf(w, "  Reason       %s\n\nTry again later.\n", Sanitize(r.redactor.Text(checkFailure.Result.Reason)))
 		return
 	}
+	// A bare cancellation is the operator's choice, such as Esc in a menu.
+	// One with more detail names the interrupted stage and keeps the full report.
+	if errors.Is(err, context.Canceled) && err.Error() == context.Canceled.Error() {
+		fmt.Fprintln(w, r.status("warning", "Operation canceled", true))
+		return
+	}
 	title := operation + " failed"
 	if operation == "dbvault" {
 		title = "Command failed"

@@ -218,6 +218,7 @@ func operationContext(c *cobra.Command) (context.Context, context.CancelFunc, er
 func (o *options) run(c *cobra.Command, name string) error {
 	var selectedConfig *config.Config
 	var err error
+	flagConfirmed, _ := c.Flags().GetBool("confirm")
 	switch name {
 	case "restore":
 		selectedConfig, err = o.selectRestore(c)
@@ -230,6 +231,8 @@ func (o *options) run(c *cobra.Command, name string) error {
 	target, _ := c.Flags().GetString("target")
 	confirm, _ := c.Flags().GetBool("confirm")
 	dry, _ := c.Flags().GetBool("dry-run")
+	// The menu already showed the plan and warning before the operator agreed.
+	menuConfirmed := selectedConfig != nil && confirm && !flagConfirmed && !dry
 	switch name {
 	case "restore", "export", "verify", "inspect", "delete":
 		if target == "" {
@@ -360,7 +363,7 @@ func (o *options) run(c *cobra.Command, name string) error {
 		}
 		return o.output(c, result)
 	case "restore":
-		if !dry {
+		if !dry && !menuConfirmed {
 			display.Warning("Restore may overwrite database data. Authorized by --confirm; stop application writes.")
 		}
 		clean, _ := c.Flags().GetBool("clean")
@@ -373,7 +376,9 @@ func (o *options) run(c *cobra.Command, name string) error {
 		if err != nil {
 			return err
 		}
-		display.RestorePreview(presentation.RestorePlan{Manifest: m, Destination: cfg.Database, NewDatabase: newDB, BackupBefore: backupBefore, Clean: clean, Tables: tables, Schemas: schemas, Collections: collections})
+		if !menuConfirmed {
+			display.RestorePreview(presentation.RestorePlan{Manifest: m, Destination: cfg.Database, NewDatabase: newDB, BackupBefore: backupBefore, Clean: clean, Tables: tables, Schemas: schemas, Collections: collections})
+		}
 		result, restoreErr := svc.RestoreWithResult(ctx, key, confirm, dry, app.RestoreRequest{NewDatabase: newDB, BackupBefore: backupBefore, Options: database.RestoreOptions{Clean: clean, Tables: tables, Schemas: schemas, Collections: collections}})
 		if result.Backup.ID != "" {
 			return errors.Join(restoreErr, o.output(c, result))
@@ -408,7 +413,7 @@ func (o *options) run(c *cobra.Command, name string) error {
 		display.Done("manifest")
 		return o.output(c, m)
 	case "delete":
-		if !dry {
+		if !dry && !menuConfirmed {
 			display.Warning("Deletion is permanent. Authorized by --confirm.")
 		}
 		if err := svc.Delete(ctx, key, confirm, dry); err != nil {

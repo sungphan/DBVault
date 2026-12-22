@@ -47,7 +47,7 @@ func (p *TerminalPrompter) run(ctx context.Context, field huh.Field) error {
 	keys.Quit.SetHelp("esc/ctrl+c", "cancel")
 	keys.Select.Up.SetHelp("up/k", "up")
 	keys.Select.Down.SetHelp("down/j", "down")
-	form := huh.NewForm(huh.NewGroup(field)).WithInput(p.In).WithOutput(p.Out).WithTheme(p.theme()).WithKeyMap(keys)
+	form := huh.NewForm(huh.NewGroup(field)).WithInput(p.In).WithOutput(promptOutput(p.Out)).WithTheme(p.theme()).WithKeyMap(keys)
 	// No alternate-screen or mouse options: each question is an inline form.
 	err := form.RunWithContext(ctx)
 	if ctx.Err() != nil {
@@ -57,6 +57,19 @@ func (p *TerminalPrompter) run(ctx context.Context, field huh.Field) error {
 		return context.Canceled
 	}
 	return err
+}
+
+// promptOutput unwraps LockedWriter: Bubble Tea reads the terminal size only
+// from a real terminal file and otherwise draws nothing. Prompts have no
+// concurrent writers, so they do not need the lock.
+func promptOutput(w io.Writer) io.Writer {
+	for {
+		locked, ok := w.(*LockedWriter)
+		if !ok {
+			return w
+		}
+		w = locked.Writer
+	}
 }
 
 // theme ignores the detected background: the palette uses basic ANSI colors

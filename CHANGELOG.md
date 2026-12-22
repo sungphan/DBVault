@@ -9,6 +9,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- Draw interactive menus again. `init` and the backup pickers of `restore`,
+  `export`, `inspect`, `verify` and `delete` accepted keys on a blank screen.
+- Stop repeating the plan and `--confirm` warning after a restore or deletion
+  is confirmed in a menu.
+- Report a canceled menu as one line instead of an error with usage help.
+
 ## [v0.10.4] - 2026-12-14
 
 ### Changed
