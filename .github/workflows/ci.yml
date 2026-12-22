@@ -134,6 +134,9 @@ jobs:
               if [ "$1" = mysql ]; then
                 if command -v mysqlsh; then exit 1; fi
                 test ! -d /usr/lib/mysqlsh
+                # .grype.yaml ignores FIPS-only advisories, so no FIPS package may ship.
+                packages=$(rpm -qa)
+                case "$packages" in *_fips*) exit 1 ;; esac
                 for package in glibc glibc-common glibc-minimal-langpack openssl openssl-libs gnutls rpm rpm-libs; do
                   case "$package" in
                     glibc*) minimum=2.34-284.0.1.el9_8.4 ;;

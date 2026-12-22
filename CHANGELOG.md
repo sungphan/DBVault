@@ -18,11 +18,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Security
 - Require GnuTLS 3.8.10-10.el9_9 (ELSA-2026-119875) or newer in the MySQL
-  image for CVE-2026-127039 and CVE-2026-127040. CI checks the minimum version,
-  and the Grype exclusion for the FIPS-only ELSA-2026-50346 follows this RPM.
-- Exclude ELSA-2026-500743 from the MySQL image scan for OpenSSL
-  3.5.10-1.0.1.el9_9 only. That RPM already fixes the same 13 CVEs through
-  ELSA-2026-111466; Grype compares it with the separate FIPS package.
+  image for CVE-2026-127039 and CVE-2026-127040. CI checks the minimum version.
+- Exclude four Oracle Linux advisories that cover only FIPS packages from the
+  MySQL image scan, whatever the regular package version. Advisories for the
+  regular packages still block, and CI rejects images with a FIPS package.
 
 ## [v0.10.4] - 2026-12-14
 
