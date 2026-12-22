@@ -64,6 +64,13 @@ jobs:
           build-contexts: |
             ${{ matrix.image.target == 'sqlite' && inputs.sqlite_base != '' && format('sqlite-base=docker-image://{0}', inputs.sqlite_base) || '' }}
           cache-from: type=gha,scope=image-${{ matrix.image.suffix }}
+      - name: Use the current advisory exclusions
+        if: inputs.refresh
+        env:
+          BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          git fetch --depth=1 origin "$BRANCH"
+          git checkout FETCH_HEAD -- .grype.yaml
       - name: Block fixable high and critical vulnerabilities
         uses: anchore/scan-action@11983a512817154c80a9db660c1a184be7513ed6 # v7.4.3
         with:

@@ -42,6 +42,8 @@ RUN microdnf --disablerepo='*' --enablerepo=ol9_baseos_latest upgrade -y \
         'openssl >= 1:3.5.10-1.0.1.el9_9' 'openssl-libs >= 1:3.5.10-1.0.1.el9_9' \
         'rpm >= 4.16.1.3-45.el9_9' 'rpm-libs >= 4.16.1.3-45.el9_9' \
         'gnutls >= 3.8.10-10.el9_9' \
+        'glibc >= 2.34-284.0.1.el9_8.4' 'glibc-common >= 2.34-284.0.1.el9_8.4' \
+        'glibc-minimal-langpack >= 2.34-284.0.1.el9_8.4' \
     && microdnf clean all \
     && rpm -e mysql-shell \
     && rm -rf /usr/lib/mysqlsh /usr/libexec/mysqlsh /usr/share/mysqlsh /root/.mysqlsh \

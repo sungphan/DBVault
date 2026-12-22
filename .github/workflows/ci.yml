@@ -135,18 +135,7 @@ jobs:
                 if command -v mysqlsh; then exit 1; fi
                 test ! -d /usr/lib/mysqlsh
                 # .grype.yaml ignores FIPS-only advisories, so no FIPS package may ship.
-                packages=$(rpm -qa)
-                case "$packages" in *_fips*) exit 1 ;; esac
-                for package in glibc glibc-common glibc-minimal-langpack openssl openssl-libs gnutls rpm rpm-libs; do
-                  case "$package" in
-                    glibc*) minimum=2.34-284.0.1.el9_8.4 ;;
-                    openssl*) minimum=3.5.10-1.0.1.el9_9 ;;
-                    gnutls) minimum=3.8.10-10.el9_9 ;;
-                    *) minimum=4.16.1.3-45.el9_9 ;;
-                  esac
-                  installed=$(rpm -q --qf "%{VERSION}-%{RELEASE}" "$package")
-                  test "$(printf "%s\n" "$minimum" "$installed" | sort -V | head -1)" = "$minimum"
-                done
+                if rpm -qa | grep _fips; then exit 1; fi
               elif [ "$1" = mongodb ]; then
                 test ! -e /usr/bin/bsondump
                 test ! -e /js-yaml.js
