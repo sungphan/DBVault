@@ -52,7 +52,8 @@ ignore:
     package:
       name: gnutls
       type: rpm
-      version: "3.8.10-9.el9_8"
+      version: "3.8.10-10.el9_9"
     reason: >-
-      Non-FIPS GnuTLS was fixed in ELSA-2026-20612 at 3.8.10-4; this exact
-      3.8.10-9 RPM is newer, while Grype reports the epoch-10 FIPS package.
+      Non-FIPS GnuTLS was fixed in ELBA-2026-18627 at 3.8.10-3 and
+      ELSA-2026-20612 at 3.8.10-4; this exact 3.8.10-10 RPM is newer, while
+      Grype reports the epoch-10 FIPS package.

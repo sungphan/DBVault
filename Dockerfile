@@ -35,12 +35,13 @@ FROM mysql:8.4@sha256:32e5836cf9530d670b55a27114f647c7d6bca27efacb87b47f83b41e73
 # DBVault runs as mysql directly and uses the classic clients. Apply every
 # pending Oracle Linux errata (glibc, zstd, glib2, gcc runtime, ...); the MySQL
 # repositories stay disabled so the server and client packages do not move.
-# The minimum versions (ELSA-2026-111466, ELSA-2026-111400) fail the build on
-# a stale mirror; raising them also invalidates the cached upgrade layer.
+# The minimum versions (ELSA-2026-111466, ELSA-2026-111400, ELSA-2026-119875)
+# fail the build on a stale mirror; raising them also invalidates the cached upgrade layer.
 RUN microdnf --disablerepo='*' --enablerepo=ol9_baseos_latest upgrade -y \
     && microdnf --disablerepo='*' --enablerepo=ol9_baseos_latest install -y \
         'openssl >= 1:3.5.10-1.0.1.el9_9' 'openssl-libs >= 1:3.5.10-1.0.1.el9_9' \
         'rpm >= 4.16.1.3-45.el9_9' 'rpm-libs >= 4.16.1.3-45.el9_9' \
+        'gnutls >= 3.8.10-10.el9_9' \
     && microdnf clean all \
     && rpm -e mysql-shell \
     && rm -rf /usr/lib/mysqlsh /usr/libexec/mysqlsh /usr/share/mysqlsh /root/.mysqlsh \
