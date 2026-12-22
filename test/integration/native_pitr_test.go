@@ -302,6 +302,9 @@ func TestNativePITRDocker(t *testing.T) {
 					args = append(args, "--cleanup")
 				}
 				data, e := cli(args...)
+				if e != nil && engine == "postgres" {
+					t.Fatal("PostgreSQL capture must wait for the archive itself: ", e)
+				}
 				if e != nil {
 					return e
 				}

@@ -253,6 +253,32 @@ func (s *Service) RestoreWithResult(ctx context.Context, key string, confirm, dr
 	return result, nil
 }
 
+func decodeRestoreHistory(key string, b []byte) (RestoreResult, error) {
+	var v RestoreResult
+	if len(b) > maxRestoreHistoryBytes {
+		return v, fmt.Errorf("restore history record exceeds size limit")
+	}
+	d := json.NewDecoder(bytes.NewReader(b))
+	d.DisallowUnknownFields()
+	if e := d.Decode(&v); e != nil {
+		return v, e
+	}
+	var extra any
+	if d.Decode(&extra) != io.EOF || v.Version != 1 || v.RecordKey != key || v.ID == "" || v.Backup.ID == "" || v.StartedAt.IsZero() || v.CompletedAt.Before(v.StartedAt) || v.DryRun || (v.Status != "completed" && v.Status != "failed" && v.Status != "cancelled") {
+		return v, fmt.Errorf("invalid restore history record")
+	}
+	if err := v.Backup.Validate(); err != nil {
+		return v, fmt.Errorf("invalid source manifest: %w", err)
+	}
+	if v.Database == "" || v.Duration < 0 || v.EvidenceStatus != "recorded" || key != "restore_history_"+v.StartedAt.UTC().Format("20060102_150405")+"_"+v.ID+".json" {
+		return v, fmt.Errorf("invalid restore history destination/evidence fields")
+	}
+	if v.Status == "completed" && v.Validation != "structure_checked" && v.Validation != "connectivity_checked" {
+		return v, fmt.Errorf("completed restore history lacks validation")
+	}
+	return v, nil
+}
+
 func (s *Service) RestoreHistory(ctx context.Context, limit int) ([]RestoreResult, error) {
 	objects, err := s.Store.List(ctx, "restore_history_")
 	if err != nil {
@@ -277,27 +303,13 @@ func (s *Service) RestoreHistory(ctx context.Context, limit int) ([]RestoreResul
 		if e != nil {
 			return nil, e
 		}
-		if len(b) > maxRestoreHistoryBytes {
-			return nil, fmt.Errorf("restore history record exceeds size limit")
-		}
-		var v RestoreResult
-		d := json.NewDecoder(bytes.NewReader(b))
-		d.DisallowUnknownFields()
-		if e = d.Decode(&v); e != nil {
-			return nil, e
-		}
-		var extra any
-		if d.Decode(&extra) != io.EOF || v.Version != 1 || v.RecordKey != o.Key || v.ID == "" || v.Backup.ID == "" || v.StartedAt.IsZero() || v.CompletedAt.Before(v.StartedAt) || v.DryRun || (v.Status != "completed" && v.Status != "failed" && v.Status != "cancelled") {
-			return nil, fmt.Errorf("invalid restore history record %s", o.Key)
-		}
-		if err := v.Backup.Validate(); err != nil {
-			return nil, fmt.Errorf("invalid source manifest in restore history %s: %w", o.Key, err)
-		}
-		if v.Database == "" || v.Duration < 0 || v.EvidenceStatus != "recorded" || o.Key != "restore_history_"+v.StartedAt.UTC().Format("20060102_150405")+"_"+v.ID+".json" {
-			return nil, fmt.Errorf("invalid restore history destination/evidence fields")
-		}
-		if v.Status == "completed" && v.Validation != "structure_checked" && v.Validation != "connectivity_checked" {
-			return nil, fmt.Errorf("completed restore history lacks validation")
+		v, e := decodeRestoreHistory(o.Key, b)
+		if e != nil {
+			// A newer DBVault release may share this storage.
+			if s.Logger != nil {
+				s.Logger.Warn("skipped unreadable restore history record "+o.Key, "error", e)
+			}
+			continue
 		}
 		results = append(results, v)
 		if len(results) == limit {

@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"io"
 	"regexp"
+	"slices"
 	"strings"
 	"time"
 )
@@ -24,8 +25,11 @@ type Database struct {
 	ExcludeCollections []string `json:"exclude_collections,omitempty"`
 }
 
-func (d Database) Selective() bool {
-	return len(d.IncludeTables)+len(d.ExcludeTables)+len(d.IncludeCollections)+len(d.ExcludeCollections) > 0
+// Scope identifies the database and selectors a backup covers, in any selector
+// order. Backups with different scopes cannot replace each other.
+func (d Database) Scope() string {
+	sorted := func(s []string) []string { return slices.Sorted(slices.Values(s)) }
+	return fmt.Sprintf("%q", [][]string{{d.Name}, sorted(d.IncludeTables), sorted(d.ExcludeTables), sorted(d.IncludeCollections), sorted(d.ExcludeCollections)})
 }
 
 type Pipeline struct {

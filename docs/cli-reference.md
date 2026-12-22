@@ -562,7 +562,7 @@ dbvault list --config dbvault.yaml
 
 ## 5. `dbvault cleanup`
 
-Applies retention policies (`keep_days`, `keep_count` and the calendar rules `keep_daily`, `keep_weekly`, `keep_monthly`, `keep_yearly`) to delete stale backup archives and sidecar manifests.
+Applies retention policies per database and table/collection selection (`keep_days`, `keep_count` and the calendar rules `keep_daily`, `keep_weekly`, `keep_monthly`, `keep_yearly`) to delete stale backup archives and sidecar manifests.
 Cleanup checks archive integrity before deletion and leaves verification history unchanged.
 
 ### Synopsis
@@ -660,8 +660,10 @@ dbvault schedule [flags]
 `schedule add --id daily --cron "0 2 * * *" --config configs/example.yaml`
 persists a definition. `schedule list`, `remove --id`, `enable --id` and
 `disable --id` manage definitions. Restart the daemon to load changes. Default
-timezone is UTC; `CRON_TZ=Asia/Bangkok 0 2 * * *` selects a timezone. Overlapping
-jobs are skipped; missed runs are not replayed. SIGINT/SIGTERM cancels work.
+timezone is UTC; `CRON_TZ=Asia/Bangkok 0 2 * * *` selects a timezone. One job runs
+at a time and others wait; a job is skipped while its own previous run is
+unfinished. `schedule add --timeout 6h` replaces the two-hour limit per run.
+Missed runs are not replayed. SIGINT/SIGTERM cancels work.
 
 ### Native log schedules and cleanup
 

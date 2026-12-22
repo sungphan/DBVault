@@ -32,8 +32,14 @@ func uri(path, mode string) string {
 	if !strings.HasPrefix(p, "/") {
 		p = "/" + p
 	}
+	// Reads wait for a busy application. The restore loop does its own waiting
+	// and needs a short timeout to notice cancellation.
+	busy := "busy_timeout(10000)"
+	if mode == "rw" {
+		busy = "busy_timeout(100)"
+	}
 	u := url.URL{Scheme: "file", Path: p}
-	q := url.Values{"mode": []string{mode}, "_pragma": []string{"busy_timeout(100)"}}
+	q := url.Values{"mode": []string{mode}, "_pragma": []string{busy}}
 	u.RawQuery = q.Encode()
 	return u.String()
 }

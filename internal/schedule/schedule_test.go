@@ -97,3 +97,48 @@ func TestDaemonSkipsOverlapAndCancelsActiveBackup(t *testing.T) {
 		t.Fatal("overlapping executions", calls.Load())
 	}
 }
+
+func TestDaemonQueuesDifferentJobs(t *testing.T) {
+	original := parser
+	parser = cron.NewParser(cron.Second | cron.Minute | cron.Hour | cron.Dom | cron.Month | cron.Dow)
+	defer func() { parser = original }()
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+	var active atomic.Int32
+	reports := make(chan Result, 100)
+	jobs := []Job{{ID: "one", Cron: "* * * * * *", Config: "a.yaml", Enabled: true}, {ID: "two", Cron: "* * * * * *", Config: "b.yaml", Enabled: true}}
+	done := make(chan error, 1)
+	go func() {
+		done <- Run(ctx, jobs, func(context.Context, Job) error {
+			defer active.Add(-1)
+			if active.Add(1) != 1 {
+				return errors.New("jobs overlapped")
+			}
+			time.Sleep(100 * time.Millisecond)
+			return nil
+		}, func(r Result) { reports <- r })
+	}()
+	seen := map[string]bool{}
+	for len(seen) < 2 {
+		select {
+		case r := <-reports:
+			if r.Err != nil || r.Skipped {
+				t.Fatal(r)
+			}
+			seen[r.ID] = true
+		case <-ctx.Done():
+			t.Fatal("a job never got its turn", seen)
+		}
+	}
+	cancel()
+	<-done
+}
+
+func TestTimeoutValidation(t *testing.T) {
+	for value, valid := range map[string]bool{"": true, "6h": true, "0s": false, "-1h": false, "soon": false} {
+		err := Validate(Job{ID: "a", Cron: "0 2 * * *", Config: "c.yaml", Timeout: value})
+		if (err == nil) != valid {
+			t.Fatal(value, err)
+		}
+	}
+}

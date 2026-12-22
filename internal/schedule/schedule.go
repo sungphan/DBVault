@@ -26,6 +26,7 @@ type Job struct {
 	Cron              string `json:"cron"`
 	Config            string `json:"config"`
 	Enabled           bool   `json:"enabled"`
+	Timeout           string `json:"timeout,omitempty"`
 }
 type State struct {
 	Version int   `json:"version"`
@@ -43,6 +44,11 @@ func Validate(j Job) error {
 		d, err := time.ParseDuration(j.BaseEvery)
 		if err != nil || d < 0 || j.Operation != "pitr" {
 			return fmt.Errorf("base-every requires pitr and a nonnegative duration")
+		}
+	}
+	if j.Timeout != "" {
+		if d, err := time.ParseDuration(j.Timeout); err != nil || d <= 0 {
+			return fmt.Errorf("schedule timeout must be a positive duration such as 6h")
 		}
 	}
 	if j.Cleanup && j.Operation != "pitr" {
@@ -177,10 +183,11 @@ type Result struct {
 }
 
 // Run uses UTC unless a job explicitly supplies CRON_TZ. It never catches up
-// missed executions. All jobs share a nonblocking gate to bound resource use.
+// missed executions. One job runs at a time; others wait their turn. A job is
+// skipped only while its own previous run is still waiting or running.
 func Run(ctx context.Context, jobs []Job, run func(context.Context, Job) error, report func(Result)) error {
 	engine := cron.New(cron.WithParser(parser), cron.WithLocation(time.UTC))
-	var gate sync.Mutex
+	var turn sync.Mutex
 	for _, job := range jobs {
 		j := job
 		if e := Validate(j); e != nil {
@@ -189,17 +196,23 @@ func Run(ctx context.Context, jobs []Job, run func(context.Context, Job) error, 
 		if !j.Enabled {
 			continue
 		}
+		var active sync.Mutex
 		if _, e := engine.AddFunc(j.Cron, func() {
 			if ctx.Err() != nil {
 				return
 			}
-			if !gate.TryLock() {
+			if !active.TryLock() {
 				if report != nil {
 					report(Result{ID: j.ID, Skipped: true})
 				}
 				return
 			}
-			defer gate.Unlock()
+			defer active.Unlock()
+			turn.Lock()
+			defer turn.Unlock()
+			if ctx.Err() != nil {
+				return
+			}
 			e := run(ctx, j)
 			if report != nil {
 				report(Result{ID: j.ID, Err: e})

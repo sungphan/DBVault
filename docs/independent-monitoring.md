@@ -111,7 +111,8 @@ stored chain, including encrypted bytes, without keys or evidence writes. It
 does not authenticate/decrypt ciphertext, test replay or prove recovery. Increase
 the deadline for large reads. Source replacement/promotion/rollback may require
 a new identity and operator-reviewed monitor configuration; an old identity
-eventually alerts. Idle MongoDB sources without new oplog entries may not advance
+eventually alerts. Idle MongoDB sources without new oplog entries and
+idle PostgreSQL sources without new WAL do not advance
 capture coverage.
 
 ## Existing Prometheus option

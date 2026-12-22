@@ -10,7 +10,7 @@ import (
 )
 
 // Select applies every keep policy as a protection (union): age, count and
-// the calendar (GFS) rules. The newest valid backup of each engine/database is
+// the calendar (GFS) rules. The newest valid backup of each engine/scope is
 // always protected. Disabled policies add no protection; with all of them
 // disabled, no deletion occurs.
 func Select(backups []metadata.Manifest, p config.Retention, now time.Time) ([]metadata.Manifest, error) {
@@ -26,7 +26,7 @@ func Select(backups []metadata.Manifest, p config.Retention, now time.Time) ([]m
 		if err := m.Validate(); err != nil {
 			return nil, fmt.Errorf("invalid backup manifest; cleanup aborted")
 		}
-		k := m.Database.Engine + "\x00" + m.Database.Name
+		k := m.Database.Engine + "\x00" + m.Database.Scope()
 		groups[k] = append(groups[k], m)
 	}
 	for _, items := range groups {
@@ -42,12 +42,7 @@ func Select(backups []metadata.Manifest, p config.Retention, now time.Time) ([]m
 			dated[i] = Dated{Name: m.Name, At: m.CreatedAt}
 		}
 		calendar := Calendar(dated, p)
-		protectedWhole := false
 		for i, m := range items {
-			if !protectedWhole && !m.Database.Selective() {
-				protectedWhole = true
-				continue
-			}
 			if i == 0 || i < p.KeepCount || (p.KeepDays > 0 && !m.CreatedAt.Before(cutoff)) || calendar[m.Name] {
 				continue
 			}

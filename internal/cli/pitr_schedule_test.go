@@ -3,6 +3,7 @@ package cli
 import (
 	"bytes"
 	"context"
+	"errors"
 	"os"
 	"path/filepath"
 	"strings"
@@ -22,12 +23,12 @@ func TestNativeScheduleCLIAndExecutionRoute(t *testing.T) {
 	t.Setenv("NATIVE_SCHEDULE_PASS", "secret")
 	var out, stderr bytes.Buffer
 	root := New(Build{}, &out, &stderr)
-	root.SetArgs([]string{"schedule", "add", "--id", "native", "--operation", "pitr", "--type", "incremental", "--base-every", "24h", "--cleanup", "--cron", "*/5 * * * *", "--config", path, "--state", state})
+	root.SetArgs([]string{"schedule", "add", "--id", "native", "--operation", "pitr", "--type", "incremental", "--base-every", "24h", "--cleanup", "--timeout", "6h", "--cron", "*/5 * * * *", "--config", path, "--state", state})
 	if err := root.Execute(); err != nil {
 		t.Fatal(err)
 	}
 	s, err := schedule.Load(state)
-	if err != nil || len(s.Jobs) != 1 || s.Jobs[0].Operation != "pitr" || s.Jobs[0].BaseEvery != "24h" || !s.Jobs[0].Cleanup {
+	if err != nil || len(s.Jobs) != 1 || s.Jobs[0].Operation != "pitr" || s.Jobs[0].BaseEvery != "24h" || !s.Jobs[0].Cleanup || s.Jobs[0].Timeout != "6h0m0s" {
 		t.Fatal(s, err)
 	}
 	// An invalid interval reaches native backup validation, proving scheduled
@@ -38,6 +39,10 @@ func TestNativeScheduleCLIAndExecutionRoute(t *testing.T) {
 	o := &options{}
 	if err = o.executeScheduledJob(root, context.Background(), job); err == nil || !strings.Contains(err.Error(), "base interval must be nonnegative") {
 		t.Fatal("native command not dispatched", err)
+	}
+	job.BaseEvery, job.Timeout = "24h", "1ns"
+	if err = o.executeScheduledJob(root, context.Background(), job); !errors.Is(err, context.DeadlineExceeded) {
+		t.Fatal("saved timeout ignored", err)
 	}
 	if strings.Contains(out.String(), "secret") || strings.Contains(stderr.String(), "secret") {
 		t.Fatal("credential exposed")

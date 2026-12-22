@@ -15,7 +15,7 @@ import (
 func (o *options) scheduleCommand() *cobra.Command {
 	var statePath, expression, id string
 	daemon := &cobra.Command{Use: "schedule", Short: "Manage schedules and run scheduled backups", GroupID: "operations", Args: noPositionalArgs,
-		Long:    "Manage saved backup schedules with add, list, enable, disable and remove.\nRun schedule without a subcommand to start the foreground daemon for saved jobs;\n--cron instead runs one schedule using --config without saving it.\n\nCron has five fields (minute hour day month weekday), using UTC unless CRON_TZ\nis specified. Keep the daemon running; Ctrl+C stops it and cancels active work.\nJobs skip overlaps. Restart the daemon after changing saved definitions.",
+		Long:    "Manage saved backup schedules with add, list, enable, disable and remove.\nRun schedule without a subcommand to start the foreground daemon for saved jobs;\n--cron instead runs one schedule using --config without saving it.\n\nCron has five fields (minute hour day month weekday), using UTC unless CRON_TZ\nis specified. Keep the daemon running; Ctrl+C stops it and cancels active work.\nOne job runs at a time and others wait;\na job is skipped while its own previous run is unfinished. Restart the daemon after changing saved definitions.",
 		Example: "  dbvault schedule add --id nightly --cron \"0 2 * * *\" --config production.yaml\n  dbvault schedule list\n  dbvault schedule\n  dbvault schedule --cron \"CRON_TZ=Asia/Bangkok 0 2 * * *\" --config production.yaml"}
 	daemon.SuggestionsMinimumDistance = 2
 	daemon.PersistentFlags().StringVar(&statePath, "state", ".dbvault-schedules.json", "JSON file for saved schedules (relative to current directory)")
@@ -49,7 +49,7 @@ func (o *options) scheduleCommand() *cobra.Command {
 				return
 			}
 			if r.Skipped {
-				display.Warning(fmt.Sprintf("Schedule %s skipped: another backup is running", r.ID))
+				display.Warning(fmt.Sprintf("Schedule %s skipped: its previous run has not finished", r.ID))
 			} else if r.Err != nil {
 				display.Error("schedule "+r.ID, c.UseLine(), "dbvault schedule --help", r.Err)
 				display.Warning("Retry occurs at the next scheduled time")
@@ -84,6 +84,7 @@ func (o *options) scheduleCommand() *cobra.Command {
 		var cronExpr, operation, backupType, recoveryDir string
 		var confirmRecovery bool
 		var baseEvery string
+		var timeout time.Duration
 		var cleanup bool
 		if a == "add" {
 			cmd.Flags().StringVar(&cronExpr, "cron", "", "Required five-field cron expression (UTC; supports CRON_TZ)")
@@ -91,6 +92,7 @@ func (o *options) scheduleCommand() *cobra.Command {
 			cmd.Flags().StringVar(&operation, "operation", "backup", "Schedule backup, pitr (native baseline/log capture), or recovery")
 			cmd.Flags().StringVar(&baseEvery, "base-every", "", "PITR baseline refresh interval; default uses separate full jobs")
 			cmd.Flags().BoolVar(&cleanup, "cleanup", false, "PITR: delete expired whole chains after each successful backup")
+			cmd.Flags().DurationVar(&timeout, "timeout", defaultJobTimeout, "Limit for each run; must be positive")
 			cmd.Flags().StringVar(&backupType, "type", "", "Backup type: full or incremental")
 			cmd.Flags().StringVar(&recoveryDir, "recovery-dir", "", "Existing private directory for NEW SQLite drill files")
 			cmd.Flags().BoolVar(&confirmRecovery, "confirm", false, "Authorize recurring isolated recovery drills")
@@ -136,6 +138,9 @@ func (o *options) scheduleCommand() *cobra.Command {
 					return e
 				}
 				job = schedule.Job{ID: id, Cron: cronExpr, Config: abs, Enabled: true, Operation: operation, BackupType: backupType, RecoveryDirectory: recoveryDir, BaseEvery: baseEvery, Cleanup: cleanup}
+				if timeout != defaultJobTimeout {
+					job.Timeout = timeout.String()
+				}
 				if e = schedule.Validate(job); e != nil {
 					return e
 				}
@@ -175,8 +180,17 @@ func (o *options) scheduleCommand() *cobra.Command {
 	return daemon
 }
 
+const defaultJobTimeout = 2 * time.Hour
+
 func (o *options) executeScheduledJob(c *cobra.Command, ctx context.Context, j schedule.Job) error {
-	jobCtx, cancel := context.WithTimeout(ctx, 2*time.Hour)
+	timeout := defaultJobTimeout
+	if j.Timeout != "" {
+		var e error
+		if timeout, e = time.ParseDuration(j.Timeout); e != nil {
+			return e
+		}
+	}
+	jobCtx, cancel := context.WithTimeout(ctx, timeout)
 	defer cancel()
 	// Reuse the same command/service pipeline and reload credentials each run.
 	command := New(o.build, c.OutOrStdout(), c.ErrOrStderr())
@@ -214,6 +228,7 @@ func (o *options) executeScheduledJob(c *cobra.Command, ctx context.Context, j s
 		}
 		args = []string{"recovery", "drill", "--config", j.Config, "--latest", "--recovery-database", destination, "--confirm", "--cleanup"}
 	}
+	args = append(args, "--timeout", timeout.String())
 	if jsonMode(c) {
 		args = append(args, "--output", "json")
 	}

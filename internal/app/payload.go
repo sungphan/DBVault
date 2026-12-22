@@ -8,7 +8,6 @@ import (
 	"fmt"
 	"io"
 	"os"
-	"slices"
 	"time"
 
 	"github.com/sungphan/DBVault/internal/compression"
@@ -71,29 +70,16 @@ func (s *Service) MatchesBackup(m metadata.Manifest) bool {
 
 func matchesBackupScope(d metadata.Database, db config.Database) bool {
 	o := db.Options
-	return sameBackupScope(d, metadata.Database{
+	return d.Scope() == metadata.Database{
 		Name: db.Database, IncludeTables: o.IncludeTables, ExcludeTables: o.ExcludeTables,
 		IncludeCollections: o.IncludeCollections, ExcludeCollections: o.ExcludeCollections,
-	})
-}
-
-func sameBackupScope(a, b metadata.Database) bool {
-	return a.Name == b.Name &&
-		sameSelectors(a.IncludeTables, b.IncludeTables) && sameSelectors(a.ExcludeTables, b.ExcludeTables) &&
-		sameSelectors(a.IncludeCollections, b.IncludeCollections) && sameSelectors(a.ExcludeCollections, b.ExcludeCollections)
-}
-
-func sameSelectors(a, b []string) bool {
-	if slices.Equal(a, b) {
-		return true
-	}
-	return slices.Equal(slices.Sorted(slices.Values(a)), slices.Sorted(slices.Values(b)))
+	}.Scope()
 }
 
 func validateBase(m, base metadata.Manifest) error {
 	if m.Delta == nil || base.ID != m.Delta.BaseID || base.Checksum.Hash != m.Delta.BaseHash ||
 		base.Database.Engine != m.Database.Engine || base.Database.Format != m.Database.Format ||
-		!sameBackupScope(base.Database, m.Database) {
+		base.Database.Scope() != m.Database.Scope() {
 		return fmt.Errorf("incremental base identity or database mismatch")
 	}
 	depth := 0

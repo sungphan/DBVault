@@ -29,7 +29,6 @@ import (
 const MySQLValidation = "MySQL CHECK TABLE and table readability checks"
 const MongoValidation = "MongoDB collection validate and readability checks"
 
-var databaseName = regexp.MustCompile(`^[a-z][a-z0-9_]{0,62}$`)
 var dockerID = regexp.MustCompile(`^[a-f0-9]{64}$`)
 
 type Target struct {
@@ -42,7 +41,6 @@ type Target struct {
 	token, imageID string
 	ID             string
 	Image          string
-	major          int
 }
 
 func New(engine, name, source string, native runner.Runner) (*Target, error) {

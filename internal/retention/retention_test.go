@@ -146,3 +146,17 @@ func TestSelectiveBackupCannotDisplaceWholeDatabaseBackup(t *testing.T) {
 		t.Fatalf("selected %v: %v", got, err)
 	}
 }
+
+func TestSelectorScopesRetainedSeparately(t *testing.T) {
+	now := time.Date(2026, 12, 22, 0, 0, 0, 0, time.UTC)
+	scoped := func(name string, age int, tables ...string) metadata.Manifest {
+		m := backup(name, "app", now.AddDate(0, 0, -age))
+		m.Database.IncludeTables = tables
+		return m
+	}
+	items := []metadata.Manifest{scoped("orders-0", 0, "orders", "lines"), scoped("orders-1", 1, "lines", "orders"), scoped("orders-2", 2, "orders", "lines"), scoped("users", 5, "users")}
+	got, err := Select(items, config.Retention{KeepCount: 2}, now)
+	if err != nil || len(got) != 1 || got[0].Name != "orders-2" {
+		t.Fatalf("selected %v: %v", got, err)
+	}
+}

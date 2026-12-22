@@ -400,12 +400,24 @@ func (s *Service) captureFrom(ctx context.Context, last Record, chainLength int)
 		if s.Config.PITR == nil || s.Config.PITR.ArchiveDirectory == "" {
 			return m, fmt.Errorf("PostgreSQL capture requires a local archive_directory fed by archive_command")
 		}
-		boundary, e := s.query(ctx, "SELECT pg_walfile_name(pg_switch_wal())")
+		// On an idle server the switch returns a segment boundary. PostgreSQL 17+
+		// names the unfinished segment after it; step back to the finished one.
+		sql := "SELECT pg_walfile_name(pg_switch_wal())"
+		if m.ServerVersion >= "170000" {
+			sql = "SELECT pg_walfile_name(pg_switch_wal() - 1)"
+		}
+		boundary, e := s.query(ctx, sql)
 		if e != nil {
 			return m, e
 		}
 		if !walName.MatchString(boundary) || !walName.MatchString(m.Start) || boundary[:8] != m.Start[:8] {
 			return m, fmt.Errorf("WAL timeline changed; create a new physical base")
+		}
+		if boundary < m.Start {
+			return m, fmt.Errorf("no new WAL since the previous capture")
+		}
+		if e = waitArchived(ctx, filepath.Join(s.Config.PITR.ArchiveDirectory, boundary), m.SegmentSize, archiveWait); e != nil {
+			return m, e
 		}
 		entries, e := os.ReadDir(s.Config.PITR.ArchiveDirectory)
 		if e != nil {
@@ -451,6 +463,26 @@ func (s *Service) captureFrom(ctx context.Context, last Record, chainLength int)
 		}
 	}
 	return s.publish(ctx, m, dir)
+}
+
+const archiveWait = 30 * time.Second
+
+// waitArchived waits for archive_command, which PostgreSQL runs only after the
+// WAL switch returns. The size check skips a file that is still being copied.
+func waitArchived(ctx context.Context, path string, size int64, limit time.Duration) error {
+	deadline := time.After(limit)
+	for {
+		if info, e := os.Stat(path); e == nil && info.Size() == size {
+			return nil
+		}
+		select {
+		case <-ctx.Done():
+			return ctx.Err()
+		case <-deadline:
+			return fmt.Errorf("WAL archive is incomplete: archive_command did not deliver %s within %s", filepath.Base(path), limit)
+		case <-time.After(100 * time.Millisecond):
+		}
+	}
 }
 
 func consecutiveBinlog(a, b string) bool {

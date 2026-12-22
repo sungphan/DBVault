@@ -16,8 +16,9 @@ tables again. Native objects are immutable `pitr_*.tar[.enc]` archives with
 
 The MySQL baseline holds a global read lock. Schedule this initial full backup
 for a maintenance window. Subsequent captures rotate the binary log and read
-only closed logs. PostgreSQL captures request a WAL switch; if archival has not
-finished, wait and retry. Configure archive retention to preserve all segments
+only closed logs. PostgreSQL captures request a WAL switch and wait up to 30
+seconds for `archive_command` to deliver the closed segment. A capture without
+new WAL reports `no new WAL since the previous capture`. Configure archive retention to preserve all segments
 from the initial base cursor until capture completes.
 
 MongoDB baselines require `pitr.quiesced: true`. Pause application writes, DDL,
@@ -78,7 +79,7 @@ dbvault pitr cleanup --dry-run --config production.yaml
 dbvault pitr cleanup --config production.yaml
 ```
 
-The foreground daemon skips overlapping jobs. Credentials and source identity
+The foreground daemon runs one job at a time; others wait their turn. Credentials and source identity
 are reloaded each run. `--base-every` defaults to zero: baseline refresh requires
 an explicit full job unless an interval is supplied. Interval refresh happens
 on the next run after it is due. MySQL baseline refresh holds a global read lock.

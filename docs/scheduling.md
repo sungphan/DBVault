@@ -155,7 +155,8 @@ To prevent overlapping backup runs when backing up large datasets, ensure concur
   ```bash
   0 2 * * * /usr/bin/flock -n /var/lock/dbvault.lock /usr/local/bin/dbvault backup --config /etc/dbvault/postgres.yaml
   ```
-- **In-process daemon:** One gate skips overlapping jobs within that daemon.
+- **In-process daemon:** One job runs at a time and other jobs wait their turn.
+  A job is skipped only while its own previous run is unfinished.
   Use a singleton supervisor or external locking when running multiple daemons.
 
 ## 6. Foreground daemon and persistent definitions
@@ -173,8 +174,9 @@ dbvault schedule --state /etc/dbvault/schedules.json
 The parser uses five fields; seconds and shorthand descriptors are unsupported.
 UTC is the default timezone. A timezone prefix such as `CRON_TZ=UTC` must be followed by a space and all five cron fields. The daemon loads enabled definitions once at
 startup; restart it after edits. Definitions store absolute config paths and
-reload configuration/environment credentials each run. Each backup has a
-two-hour timeout. SIGINT/SIGTERM cancels the active backup and waits for cleanup.
+reload configuration/environment credentials each run. Each run has a two-hour
+timeout; set another with `schedule add --timeout 6h`. Earlier releases cannot
+read a schedule file that contains a custom timeout. SIGINT/SIGTERM cancels the active backup and waits for cleanup.
 There is no missed-run replay or immediate retry; the next cron time triggers
 another attempt. State writes use an exclusive `.lock` file and atomic
 replacement. If a writer crashes, remove its stale lock only after verifying

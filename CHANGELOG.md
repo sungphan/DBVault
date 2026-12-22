@@ -15,10 +15,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Stop repeating the plan and `--confirm` warning after a restore or deletion
   is confirmed in a menu.
 - Report a canceled menu as one line instead of an error with usage help.
+- Wait for `archive_command` during PostgreSQL PITR captures. Captures checked
+  the archive too early and failed with "WAL archive is incomplete"; on
+  PostgreSQL 17 and later idle servers failed the same way.
+- Queue scheduled jobs that are due together instead of skipping all but one.
+  A job is skipped only while its own previous run is unfinished.
+- Apply retention separately to each table/collection selection, so cleanup no
+  longer deletes the only backup of one selection because of another.
+- Wait up to 10 seconds for a locked SQLite database instead of 0.1 seconds.
+- Skip unreadable records in `dbvault history` with a warning instead of failing.
+- Use the current advisory exclusions when the weekly refresh scans the images
+  of the latest release.
+
+### Added
+- `schedule add --timeout` replaces the two-hour limit for each run of a job.
 
 ### Security
 - Require GnuTLS 3.8.10-10.el9_9 (ELSA-2026-119875) or newer in the MySQL
-  image for CVE-2026-127039 and CVE-2026-127040. CI checks the minimum version.
+  image for CVE-2026-127039 and CVE-2026-127040. The image build now enforces
+  every minimum package version, including glibc, for release images too.
 - Exclude four Oracle Linux advisories that cover only FIPS packages from the
   MySQL image scan, whatever the regular package version. Advisories for the
   regular packages still block, and CI rejects images with a FIPS package.

@@ -8,6 +8,7 @@ import (
 	"github.com/sungphan/DBVault/internal/metadata"
 	"github.com/sungphan/DBVault/internal/storage"
 	"io"
+	"log/slog"
 	"os"
 	"path/filepath"
 	"strings"
@@ -294,5 +295,27 @@ func TestRestoreHistoryLimitReadsOnlyThroughCutoffSecond(t *testing.T) {
 	got, err := s.RestoreHistory(ctx, 1)
 	if err != nil || len(got) != 1 || !got[0].StartedAt.Equal(s.now()) {
 		t.Fatalf("history=%+v error=%v", got, err)
+	}
+}
+
+func TestRestoreHistorySkipsUnreadableRecords(t *testing.T) {
+	ctx := context.Background()
+	s, _, _ := setup(t, "none")
+	m, err := s.Backup(ctx, "full", false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.RestoreWithResult(ctx, m.Name, true, false, RestoreRequest{}); err != nil {
+		t.Fatal(err)
+	}
+	newer := "restore_history_29990101_000000_newer.json"
+	if err := s.Store.Put(ctx, newer, strings.NewReader(`{"version":2}`), 13); err != nil {
+		t.Fatal(err)
+	}
+	var log bytes.Buffer
+	s.Logger = slog.New(slog.NewTextHandler(&log, nil))
+	got, err := s.RestoreHistory(ctx, 1)
+	if err != nil || len(got) != 1 || got[0].Backup.ID != m.ID || !strings.Contains(log.String(), newer) {
+		t.Fatalf("history=%+v error=%v log=%q", got, err, log.String())
 	}
 }

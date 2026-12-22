@@ -68,3 +68,37 @@ func TestWALSnapshotAndOnlineRestore(t *testing.T) {
 		t.Fatalf("locked restore: %v", err)
 	}
 }
+
+func TestDumpWaitsForBusyWriter(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "busy.sqlite")
+	db, err := sql.Open("sqlite", uri(path, "rwc"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer db.Close()
+	db.SetMaxOpenConns(1)
+	for _, q := range []string{"CREATE TABLE records(id INTEGER)", "INSERT INTO records VALUES (1)", "BEGIN EXCLUSIVE"} {
+		if _, err = db.Exec(q); err != nil {
+			t.Fatal(err)
+		}
+	}
+	a := &Adapter{Config: config.Database{Database: path}}
+	ctx, cancel := context.WithTimeout(context.Background(), 200*time.Millisecond)
+	defer cancel()
+	start := time.Now()
+	if err = a.Dump(ctx, &bytes.Buffer{}); err == nil || time.Since(start) > 3*time.Second {
+		t.Fatalf("locked dump: %v after %s", err, time.Since(start))
+	}
+	released := make(chan error, 1)
+	go func() {
+		time.Sleep(400 * time.Millisecond)
+		_, e := db.Exec("COMMIT")
+		released <- e
+	}()
+	if err = a.Dump(context.Background(), &bytes.Buffer{}); err != nil {
+		t.Fatal(err)
+	}
+	if err = <-released; err != nil {
+		t.Fatal(err)
+	}
+}
