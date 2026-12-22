@@ -25,8 +25,8 @@ Replace `postgres` with `mysql`, `mongodb`, or `sqlite` to pull another variant.
 Starting with `v0.10.0`, use the numbered PostgreSQL alias matching the
 server major. The `postgres` alias continues to point to 16.
 
-Pin a version for repeatable deployments, for example `v0.10.4-postgres16`
-or `v0.10.4-mongodb`. The versioned `-postgres` alias remains available for 16.
+Pin a version for repeatable deployments, for example `v0.10.5-postgres16`
+or `v0.10.5-mongodb`. The versioned `-postgres` alias remains available for 16.
 
 ## Check the CLI
 

@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [v0.10.5] - 2026-12-22
+
 ### Fixed
 - Draw interactive menus again. `init` and the backup pickers of `restore`,
   `export`, `inspect`, `verify` and `delete` accepted keys on a blank screen.
@@ -29,6 +31,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 - `schedule add --timeout` replaces the two-hour limit for each run of a job.
+  Earlier releases cannot read a schedule file that contains a custom timeout.
 
 ### Security
 - Require GnuTLS 3.8.10-10.el9_9 (ELSA-2026-119875) or newer in the MySQL

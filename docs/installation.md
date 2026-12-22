@@ -1,6 +1,6 @@
 # Installation Guide
 
-Install DBVault `v0.10.4` with Go below or download the archive for your platform from GitHub Releases.
+Install DBVault `v0.10.5` with Go below or download the archive for your platform from GitHub Releases.
 
 Binary/container assets become available after the release workflow succeeds.
 For a monitoring host, follow [independent monitoring](independent-monitoring.md):
@@ -16,7 +16,7 @@ Published releases include binary archives. The tag-triggered workflow builds
 Linux amd64/arm64, macOS amd64/arm64 and Windows amd64, injecting the real tag,
 commit and UTC build time into `dbvault version`. It publishes archives only when
 maintainers push a release tag. Native database tools are not included in those
-archives. The `v0.10.4` Docker targets provide PostgreSQL 16, 17, or 18
+archives. The `v0.10.5` Docker targets provide PostgreSQL 16, 17, or 18
 clients, MySQL 8.4 clients, MongoDB Database Tools 100.20.1, or embedded SQLite. Choose the target for your engine.
 The MySQL image ships `mysql`, `mysqldump` and `mysqlbinlog` for DBVault's
 workflows. As of `v0.9.1`, it omits MySQL Shell (`mysqlsh`). The MongoDB image
@@ -25,7 +25,7 @@ uses `mongodump` and `mongorestore` for backup and restore.
 ## Install with Go
 
 ```bash
-go install github.com/sungphan/DBVault/cmd/dbvault@v0.10.4
+go install github.com/sungphan/DBVault/cmd/dbvault@v0.10.5
 dbvault --help
 dbvault version
 dbvault update check
