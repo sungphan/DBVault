@@ -16,6 +16,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   is confirmed in a menu.
 - Report a canceled menu as one line instead of an error with usage help.
 
+### Security
+- Exclude ELSA-2026-500743 from the MySQL image scan for OpenSSL
+  3.5.10-1.0.1.el9_9 only. That RPM already fixes the same 13 CVEs through
+  ELSA-2026-111466; Grype compares it with the separate FIPS package.
+
 ## [v0.10.4] - 2026-12-14
 
 ### Changed
