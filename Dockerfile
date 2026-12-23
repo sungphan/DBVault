@@ -102,9 +102,9 @@ ENTRYPOINT ["/usr/local/bin/dbvault"]
 # pg_restore 17+ emits SET transaction_timeout, which PostgreSQL 16 rejects.
 # One pinned stage per major keeps every digest visible to Dependabot; BuildKit
 # builds only the stage that POSTGRES_MAJOR selects.
-FROM postgres:16-alpine3.25@sha256:8b1bbf3ac5d470303d7527c747efb286ceda32b3eded14a0af0f5be860c1f8c6 AS postgres-tools-16
-FROM postgres:17-alpine3.25@sha256:6317944d81b1119052f9ebacec92ed738d545f44a543ab7898d083f9591db5e5 AS postgres-tools-17
-FROM postgres:18-alpine3.25@sha256:28d7b78a525431923d3d0131e6c35b0daea76c6f05d764fecfadc72f6203e607 AS postgres-tools-18
+FROM postgres:16-alpine3.25@sha256:e7642ac3e515e24afb33f63eb6a21f3326e4c0ae6110129f5ef206ee48502c93 AS postgres-tools-16
+FROM postgres:17-alpine3.25@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325 AS postgres-tools-17
+FROM postgres:18-alpine3.25@sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5 AS postgres-tools-18
 FROM postgres-tools-${POSTGRES_MAJOR} AS postgres-tools
 
 FROM alpine:3.25@sha256:69447917796609cfd4bc55d0e4989e311549510ca3c5ee4eb768e25dce5f78bc AS postgres
