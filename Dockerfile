@@ -2,7 +2,7 @@
 # Each must match the server major it backs up, so releases publish one image per major.
 ARG POSTGRES_MAJOR=16
 
-FROM --platform=$BUILDPLATFORM golang:1.26.12-bookworm@sha256:3b99e9aac875be108f84977411858dff8155b1ee26f154a4c025139f7b3353ff AS build
+FROM --platform=$BUILDPLATFORM golang:1.26.12-bookworm@sha256:d82c8c8dab5c865232fec0667bc1d1e7796800739ec1cac0c9ba88dd744adeb0 AS build
 WORKDIR /src
 COPY go.mod go.sum ./
 RUN go mod download
@@ -54,7 +54,7 @@ USER mysql
 WORKDIR /var/lib/mysql
 ENTRYPOINT ["dbvault"]
 
-FROM golang:1.26.12-alpine3.25@sha256:e48d0fb2a2d1aa6959b08cc4424ac6ec0f166af3812b6beec13b56dfc401c674 AS mongodb-tools
+FROM golang:1.26.12-alpine3.25@sha256:4d2cf55d41880773be5cf6ad35fbdd53d3555d44e476a7892594482eac973bbe AS mongodb-tools
 RUN apk add --no-cache build-base krb5-dev curl
 WORKDIR /tools
 # 100.20.1 security release; its archive format matches existing 100.20.0 backups.
