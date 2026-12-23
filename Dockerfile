@@ -73,7 +73,7 @@ RUN set -eu; \
             -o /out/$tool ./$tool/main/$tool.go; \
        done
 
-FROM alpine:3.25@sha256:69447917796609cfd4bc55d0e4989e311549510ca3c5ee4eb768e25dce5f78bc AS mongodb
+FROM alpine:3.25@sha256:deacde40308b959536d03736c06b3d40e090189155a25fe244ec5c606cf9dc2e AS mongodb
 RUN apk upgrade --no-cache \
     && apk add --no-cache ca-certificates krb5-libs tzdata \
         'libssl3>=3.5.10-r0' 'libcrypto3>=3.5.10-r0' 'musl>=1.2.6-r7' \
@@ -107,7 +107,7 @@ FROM postgres:17-alpine3.25@sha256:6317944d81b1119052f9ebacec92ed738d545f44a543a
 FROM postgres:18-alpine3.25@sha256:28d7b78a525431923d3d0131e6c35b0daea76c6f05d764fecfadc72f6203e607 AS postgres-tools-18
 FROM postgres-tools-${POSTGRES_MAJOR} AS postgres-tools
 
-FROM alpine:3.25@sha256:69447917796609cfd4bc55d0e4989e311549510ca3c5ee4eb768e25dce5f78bc AS postgres
+FROM alpine:3.25@sha256:deacde40308b959536d03736c06b3d40e090189155a25fe244ec5c606cf9dc2e AS postgres
 ARG POSTGRES_MAJOR
 LABEL io.dbvault.postgres-major=${POSTGRES_MAJOR}
 RUN apk upgrade --no-cache \
