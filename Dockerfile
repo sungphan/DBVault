@@ -15,7 +15,7 @@ ARG TARGETOS
 ARG TARGETARCH
 RUN CGO_ENABLED=0 GOOS=${TARGETOS:-linux} GOARCH=${TARGETARCH:-amd64} go build -p 2 -trimpath -ldflags "-s -w -X main.version=${VERSION} -X main.commit=${COMMIT} -X main.buildDate=${BUILD_DATE}" -o /dbvault ./cmd/dbvault
 
-FROM mysql:8.4@sha256:32e5836cf9530d670b55a27114f647c7d6bca27efacb87b47f83b41e7362c378 AS mysql-native-tools
+FROM mysql:8.4@sha256:40cbe63f35f4ebcf8261d4bf3eceabce8a7d0043fef38b36315206a0c91a60ea AS mysql-native-tools
 # Preserve the minimal image's clients while adding its matching signed binlog tool.
 RUN microdnf --disablerepo='*' --enablerepo=ol9_baseos_latest install -y cpio \
     && microdnf clean all \
@@ -31,7 +31,7 @@ RUN microdnf --disablerepo='*' --enablerepo=ol9_baseos_latest install -y cpio \
     && rm -rf /tmp/dbvault-client \
     && mysqlbinlog --version
 
-FROM mysql:8.4@sha256:32e5836cf9530d670b55a27114f647c7d6bca27efacb87b47f83b41e7362c378 AS mysql
+FROM mysql:8.4@sha256:40cbe63f35f4ebcf8261d4bf3eceabce8a7d0043fef38b36315206a0c91a60ea AS mysql
 # DBVault runs as mysql directly and uses the classic clients. Apply every
 # pending Oracle Linux errata (glibc, zstd, glib2, gcc runtime, ...); the MySQL
 # repositories stay disabled so the server and client packages do not move.
